@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>猫じゃらし時計ウィジェット</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-family: 'Arial', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+
+        .clock-container {
+            position: relative;
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, #fff 0%, #f0f0f0 100%);
+            border-radius: 50%;
+            border: 8px solid #333;
+            box-shadow: 0 0 30px rgba(0,0,0,0.3);
+        }
+
+        .clock-face {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+        }
+
+        .hour-markers {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+        }
+
+        .hour-marker {
+            position: absolute;
+            width: 4px;
+            height: 20px;
+            background: #333;
+            left: 50%;
+            top: 10px;
+            transform-origin: 50% 140px;
+            margin-left: -2px;
+        }
+
+        .hour-marker:nth-child(3n) {
+            width: 6px;
+            height: 30px;
+            background: #000;
+        }
+
+        .hands {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform-origin: 50% 0;
+        }
+
+        .hour-hand {
+            width: 8px;
+            height: 60px;
+            background: #333;
+            border-radius: 4px;
+            margin-left: -4px;
+            margin-top: -60px;
+            transform-origin: 50% 100%;
+        }
+
+        .minute-hand {
+            width: 6px;
+            height: 80px;
+            background: #666;
+            border-radius: 3px;
+            margin-left: -3px;
+            margin-top: -80px;
+            transform-origin: 50% 100%;
+        }
+
+        .second-hand {
+            width: 2px;
+            height: 90px;
+            background: #ff6b6b;
+            margin-left: -1px;
+            margin-top: -90px;
+            transform-origin: 50% 100%;
+            position: relative;
+        }
+
+        .cat-toy {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background: #ffd93d;
+            border-radius: 50%;
+            top: -10px;
+            left: -10px;
+            box-shadow: 0 0 10px rgba(255, 217, 61, 0.5);
+            animation: bounce 0.5s ease-in-out infinite alternate;
+        }
+
+        .cat-toy::before {
+            content: '';
+            position: absolute;
+            width: 2px;
+            height: 15px;
+            background: #8B4513;
+            top: -15px;
+            left: 9px;
+            border-radius: 1px;
+        }
+
+        .cat-toy::after {
+            content: '';
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            background: #ff6b6b;
+            border-radius: 50%;
+            top: -20px;
+            left: 6px;
+            animation: pulse 1s ease-in-out infinite;
+        }
+
+        @keyframes bounce {
+            0% { transform: translateY(0px); }
+            100% { transform: translateY(-5px); }
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+        }
+
+        .cat {
+            position: absolute;
+            width: 40px;
+            height: 30px;
+            background: #ff9f43;
+            border-radius: 20px 20px 10px 10px;
+            top: 50%;
+            left: 50%;
+            margin-left: -20px;
+            margin-top: -15px;
+            animation: catPlay 2s ease-in-out infinite;
+        }
+
+        .cat::before {
+            content: '';
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            background: #ff9f43;
+            border-radius: 50%;
+            top: -4px;
+            left: 6px;
+        }
+
+        .cat::after {
+            content: '';
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            background: #ff9f43;
+            border-radius: 50%;
+            top: -4px;
+            right: 6px;
+        }
+
+        .cat-eyes {
+            position: absolute;
+            width: 6px;
+            height: 6px;
+            background: #000;
+            border-radius: 50%;
+            top: 8px;
+            left: 10px;
+        }
+
+        .cat-eyes::after {
+            content: '';
+            position: absolute;
+            width: 6px;
+            height: 6px;
+            background: #000;
+            border-radius: 50%;
+            right: -8px;
+        }
+
+        .cat-tail {
+            position: absolute;
+            width: 15px;
+            height: 3px;
+            background: #ff9f43;
+            border-radius: 2px;
+            top: 20px;
+            right: -15px;
+            animation: tailWag 0.8s ease-in-out infinite alternate;
+        }
+
+        @keyframes catPlay {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            25% { transform: translateY(-5px) rotate(-2deg); }
+            50% { transform: translateY(-10px) rotate(0deg); }
+            75% { transform: translateY(-5px) rotate(2deg); }
+        }
+
+        @keyframes tailWag {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(15deg); }
+        }
+
+        .time-display {
+            position: absolute;
+            bottom: -50px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: white;
+            font-size: 18px;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .paw-prints {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        .paw-print {
+            position: absolute;
+            width: 15px;
+            height: 15px;
+            background: rgba(255, 159, 67, 0.3);
+            border-radius: 50%;
+            animation: fadeInOut 3s ease-in-out infinite;
+        }
+
+        @keyframes fadeInOut {
+            0%, 100% { opacity: 0; transform: scale(0.5); }
+            50% { opacity: 1; transform: scale(1); }
+        }
+    </style>
+</head>
+<body>
+    <div class="clock-container">
+        <div class="clock-face">
+            <!-- 時間のマーカー -->
+            <div class="hour-markers">
+                <div class="hour-marker" style="transform: rotate(0deg);"></div>
+                <div class="hour-marker" style="transform: rotate(30deg);"></div>
+                <div class="hour-marker" style="transform: rotate(60deg);"></div>
+                <div class="hour-marker" style="transform: rotate(90deg);"></div>
+                <div class="hour-marker" style="transform: rotate(120deg);"></div>
+                <div class="hour-marker" style="transform: rotate(150deg);"></div>
+                <div class="hour-marker" style="transform: rotate(180deg);"></div>
+                <div class="hour-marker" style="transform: rotate(210deg);"></div>
+                <div class="hour-marker" style="transform: rotate(240deg);"></div>
+                <div class="hour-marker" style="transform: rotate(270deg);"></div>
+                <div class="hour-marker" style="transform: rotate(300deg);"></div>
+                <div class="hour-marker" style="transform: rotate(330deg);"></div>
+            </div>
+
+            <!-- 時計の針 -->
+            <div class="hands">
+                <div class="hour-hand" id="hourHand"></div>
+                <div class="minute-hand" id="minuteHand"></div>
+                <div class="second-hand" id="secondHand">
+                    <div class="cat-toy"></div>
+                </div>
+            </div>
+
+            <!-- 猫 -->
+            <div class="cat">
+                <div class="cat-eyes"></div>
+                <div class="cat-tail"></div>
+            </div>
+
+            <!-- 足跡アニメーション -->
+            <div class="paw-prints">
+                <div class="paw-print" style="top: 20%; left: 30%; animation-delay: 0s;"></div>
+                <div class="paw-print" style="top: 40%; left: 20%; animation-delay: 1s;"></div>
+                <div class="paw-print" style="top: 60%; left: 40%; animation-delay: 2s;"></div>
+                <div class="paw-print" style="top: 30%; left: 70%; animation-delay: 0.5s;"></div>
+                <div class="paw-print" style="top: 50%; left: 80%; animation-delay: 1.5s;"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="time-display" id="timeDisplay"></div>
+
+    <script>
+        function updateClock() {
+            const now = new Date();
+            const hours = now.getHours() % 12;
+            const minutes = now.getMinutes();
+            const seconds = now.getSeconds();
+            const milliseconds = now.getMilliseconds();
+
+            // 針の角度を計算
+            const hourAngle = (hours * 30) + (minutes * 0.5);
+            const minuteAngle = minutes * 6;
+            const secondAngle = (seconds * 6) + (milliseconds * 0.006);
+
+            // 針を回転
+            document.getElementById('hourHand').style.transform = `rotate(${hourAngle}deg)`;
+            document.getElementById('minuteHand').style.transform = `rotate(${minuteAngle}deg)`;
+            document.getElementById('secondHand').style.transform = `rotate(${secondAngle}deg)`;
+
+            // 時間表示を更新
+            const timeString = now.toLocaleTimeString('ja-JP', {
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit'
+            });
+            document.getElementById('timeDisplay').textContent = timeString;
+
+            // 猫のアニメーションを秒針の動きに合わせて調整
+            const cat = document.querySelector('.cat');
+            const intensity = Math.sin(secondAngle * Math.PI / 180) * 0.5 + 0.5;
+            cat.style.animationDuration = `${0.5 + intensity * 0.5}s`;
+        }
+
+        // 時計を更新
+        updateClock();
+        setInterval(updateClock, 10); // 10msごとに更新してスムーズな動きを実現
+
+        // 猫がじゃれているアニメーションをランダムに追加
+        setInterval(() => {
+            const cat = document.querySelector('.cat');
+            cat.style.animation = 'none';
+            setTimeout(() => {
+                cat.style.animation = 'catPlay 2s ease-in-out infinite';
+            }, 100);
+        }, 3000);
+    </script>
+</body>
+</html>
