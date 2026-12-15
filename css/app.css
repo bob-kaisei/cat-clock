@@ -159,7 +159,7 @@ body.reading { overflow: hidden; }
   position: fixed;
   inset: 0;
   z-index: 40;
-  background: light-dark(#f6efe6, #241f29);
+  background: #f6efe6;
   overflow: hidden;
   user-select: none;
   -webkit-user-select: none;
@@ -231,7 +231,7 @@ body.reading { overflow: hidden; }
   height: 6px;
   transform: translateX(-50%);
   border-radius: 3px;
-  background: light-dark(rgba(120, 95, 80, .22), rgba(255, 255, 255, .25));
+  background: rgba(120, 95, 80, .22);
 }
 .r-menu {
   position: absolute;

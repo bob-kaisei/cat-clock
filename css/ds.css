@@ -6,7 +6,7 @@
    ========================================================== */
 
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
 
   /* ---- パステル（うすめ） ---- */
   --pink: #ffd1de;
@@ -22,15 +22,15 @@
   --peach: #ffdccb;
 
   /* ---- やくわり ---- */
-  --bg: light-dark(#fffaf3, #2b2530);
-  --surface: light-dark(#ffffff, #362e3c);
-  --surface-2: light-dark(#fff6ec, #403745);
-  --ink: light-dark(#5c4b43, #f6ede6);
-  --ink-soft: light-dark(#9b897e, #cbbcb1);
-  --line: light-dark(#f2e5d9, #51465a);
+  --bg: #fffaf3;
+  --surface: #ffffff;
+  --surface-2: #fff6ec;
+  --ink: #5c4b43;
+  --ink-soft: #9b897e;
+  --line: #f2e5d9;
   --on-pastel: #5c4b43;            /* パステルの うえの もじ */
-  --accent: light-dark(#d9728f, #ffbccd);
-  --focus: light-dark(#df7d9b, #ffd6e2);
+  --accent: #d9728f;
+  --focus: #df7d9b;
 
   /* ---- もじ ---- */
   --font: "Zen Maru Gothic", "Hiragino Maru Gothic ProN", "BIZ UDPGothic", "Meiryo", system-ui, sans-serif;
@@ -45,10 +45,8 @@
   --r-m: 22px;
   --r-l: 30px;
   --r-pill: 999px;
-  --shadow: 0 8px 24px light-dark(rgba(160, 120, 95, .14), rgba(0, 0, 0, .3));
+  --shadow: 0 8px 24px rgba(160, 120, 95, .14);
 }
-:root[data-theme="light"] { color-scheme: light; }
-:root[data-theme="dark"] { color-scheme: dark; }
 
 * { box-sizing: border-box; min-width: 0; }
 [hidden] { display: none !important; }
@@ -56,9 +54,9 @@
 html {
   min-height: 100%;
   background:
-    radial-gradient(circle at 8% 0%, light-dark(#ffe9ef, #3a2f3f) 0 160px, transparent 360px),
-    radial-gradient(circle at 96% 12%, light-dark(#e6f4fd, #2c3244) 0 150px, transparent 340px),
-    radial-gradient(circle at 50% 100%, light-dark(#eefaf2, #2a3330) 0 200px, transparent 480px),
+    radial-gradient(circle at 8% 0%, #ffe9ef 0 160px, transparent 360px),
+    radial-gradient(circle at 96% 12%, #e6f4fd 0 150px, transparent 340px),
+    radial-gradient(circle at 50% 100%, #eefaf2 0 200px, transparent 480px),
     var(--bg);
 }
 body {
