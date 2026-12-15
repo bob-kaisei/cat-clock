@@ -87,8 +87,9 @@
         <p>「みんなの えほんだな」は、図書館が近くになくても、有料の読み放題に入らなくても、子どもが絵本をたくさん読めるようにするための場所です。<strong>無料・広告なし</strong>で、動画のように勝手に次々と流れることもありません。</p>
         <p>ここにある絵本は、有志の方が作って届けてくれた作品です。届いた作品は管理者が確認してから本棚に並びます。</p>
         <ul>
-          <li>表紙をタップすると開きます。◀ ▶、スワイプ、矢印キーでページをめくれます。</li>
-          <li>「よんで」を押すと、文章のあるページを読み上げて自動でめくります。</li>
+          <li>表紙をタップすると全画面で開きます。画面の右半分をタップで次へ、左半分で前へ。横向きにすると見開きで読めます。</li>
+          <li>画面の上のまんなかをタップすると、閉じる・読み聞かせのメニューが出ます。</li>
+          <li>メニューの「よんで」を押すと、文章を読み上げて自動でめくります。</li>
           <li>読み終わった回数は ⭐ で表示されます（この端末の中だけに保存されます）。</li>
         </ul>
       </div>
@@ -158,17 +159,27 @@
 
   <!-- ============ よむ がめん ============ -->
   <div id="reader" class="reader" hidden role="dialog" aria-modal="true" aria-labelledby="r-title">
-    <div class="r-bar">
-      <button id="r-close" class="btn ghost round small-round" aria-label="とじる">✕</button>
-      <div id="r-title" class="r-title"></div>
-      <button id="r-voice" class="btn lav" aria-pressed="false" hidden>🔊 よんで</button>
+    <div id="book-host" class="book-host"></div>
+    <button id="z-prev" class="zone prev" aria-label="まえの ページ"></button>
+    <button id="z-next" class="zone next" aria-label="つぎの ページ"></button>
+    <button id="r-handle" class="r-handle" aria-label="メニューを ひらく"></button>
+
+    <div id="r-menu" class="r-menu" hidden>
+      <button id="r-close" class="btn small ghost" aria-label="とじる">✕ とじる</button>
+      <div class="r-info"><span id="r-title" class="r-title"></span><span id="r-pos" class="r-pos"></span></div>
+      <button id="r-voice" class="btn small lav" aria-pressed="false" hidden>🔊 よんで</button>
+      <button id="r-full" class="btn small sky" aria-label="ぜんがめん">⛶</button>
     </div>
-    <div class="r-stage">
-      <button id="r-prev" class="btn round sky r-prev" aria-label="まえの ページ">◀</button>
-      <div id="r-page" class="r-page">
-        <div class="r-img"><img id="r-img" alt=""></div>
-        <p id="r-text" class="r-text"></p>
-        <div class="r-end">
+
+    <div id="r-hint" class="r-hint" hidden aria-hidden="true">
+      <span class="h-prev">◀ まえ</span>
+      <span class="h-next">つぎ ▶</span>
+      <span class="h-rotate">📱 よこに すると みひらきで よめるよ</span>
+    </div>
+
+    <div id="r-end" class="r-end" hidden>
+      <div class="win">
+        <div class="win-body">
           <p class="r-end-title">おしまい</p>
           <p>⭐ よんだね! ⭐</p>
           <p id="r-end-by" class="r-end-by"></p>
@@ -178,13 +189,12 @@
           </div>
         </div>
       </div>
-      <button id="r-next" class="btn round sky r-next" aria-label="つぎの ページ">▶</button>
     </div>
-    <div id="r-dots" class="r-dots" aria-hidden="true"></div>
   </div>
 
   <div id="toast" class="toast" role="status" hidden></div>
 
+  <script src="https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

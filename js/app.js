@@ -105,7 +105,7 @@
 
   $('#shelf').addEventListener('click', (e) => {
     const b = e.target.closest('[data-open]');
-    if (b) location.hash = 'book-' + b.dataset.open;
+    if (b) { enterFullscreen(); location.hash = 'book-' + b.dataset.open; }
   });
   document.querySelectorAll('.filters .toggle').forEach((btn) => btn.addEventListener('click', () => {
     ageFilter = btn.dataset.age;
@@ -152,32 +152,194 @@
   });
 
   // ================================================================
-  // よむ がめん
+  // よむ がめん（ぜんがめん・みひらき・ひだり/みぎ タップで めくる）
   // ================================================================
   const reader = $('#reader');
-  const rPage = $('#r-page');
-  let rb = null, rp = 0, rPreview = false, lastFocus = null;
-  let narrate = false, voiceToken = 0, voiceTimer = null;
+  const host = $('#book-host');
+  const menu = $('#r-menu');
+  const endEl = $('#r-end');
+  let rb = null, flip = null, rPreview = false, lastFocus = null, endShown = false;
+  let narrate = false, voiceToken = 0, voiceTimer = null, menuTimer = null;
 
-  function openReader(book, { preview = false } = {}) {
+  // ぜんがめん（タップの なかで よぶ）
+  function enterFullscreen() {
+    const el = document.documentElement;
+    if (document.fullscreenElement || !el.requestFullscreen) return;
+    el.requestFullscreen({ navigationUI: 'hide' })
+      .then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape').catch(() => {}))
+      .catch(() => {});
+  }
+  function exitFullscreen() {
+    if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
+  }
+
+  const imgRatio = (url) => new Promise((res) => {
+    const im = new Image();
+    const t = setTimeout(() => res(0.75), 5000);
+    im.onload = () => { clearTimeout(t); res(im.naturalWidth ? im.naturalHeight / im.naturalWidth : 0.75); };
+    im.onerror = () => { clearTimeout(t); res(0.75); };
+    im.src = url;
+  });
+
+  async function openReader(book, { preview = false } = {}) {
     if (rb && rb.id === book.id && !reader.hidden) return;
     lastFocus = document.activeElement;
     rb = book;
-    rp = 0;
     rPreview = preview;
+    endShown = false;
+    endEl.hidden = true;
+    menu.hidden = true;
     $('#r-title').textContent = book.title + (preview ? '（したみ）' : '');
     $('#r-end-by').textContent = book.author ? 'さく・え ' + book.author : '';
+    host.replaceChildren();
     reader.hidden = false;
     document.body.classList.add('reading');
-    renderPage();
-    $('#r-next').focus();
+    $('#z-next').focus({ preventScroll: true });
+    const ratio = await imgRatio(blobUrl(book.pages[0].img));
+    if (rb !== book) return;
+    buildFlip(book, Math.min(2, Math.max(0.4, ratio)));
+    showHints();
+  }
+
+  let pageRatio = 0.75;
+
+  // がめんに ぴったり はいる おおきさを けいさん（よこなら みひらき、たてなら 1ページ）
+  function layout() {
+    const w = host.clientWidth, h = host.clientHeight;
+    const spread = w > h;
+    const pw = Math.floor(Math.min(spread ? w / 2 : w, h / pageRatio));
+    return { spread, pw, ph: Math.floor(pw * pageRatio) };
+  }
+
+  function buildFlip(book, ratio, startPage = 0) {
+    destroyFlip();
+    pageRatio = ratio;
+    const { spread, pw, ph } = layout();
+    const el = document.createElement('div');
+    el.className = 'pf';
+    el.style.width = (spread ? pw * 2 : pw) + 'px';
+    el.style.height = ph + 'px';
+    host.replaceChildren(el);
+    const pages = book.pages.map((p, i) => {
+      const d = document.createElement('div');
+      d.className = 'pf-page';
+      if (i === 0) d.dataset.density = 'hard';
+      const im = document.createElement('img');
+      im.src = blobUrl(p.img);
+      im.alt = `${i + 1}ページめ`;
+      im.draggable = false;
+      d.append(im);
+      if (p.text) {
+        const t = document.createElement('p');
+        t.className = 'pf-text';
+        t.textContent = p.text;
+        d.append(t);
+      }
+      el.append(d);
+      return d;
+    });
+    if (window.St && window.St.PageFlip) {
+      flip = new window.St.PageFlip(el, {
+        width: pw, height: ph, size: 'fixed', startPage,
+        showCover: true, usePortrait: !spread, autoSize: false,
+        useMouseEvents: false, mobileScrollSupport: false, showPageCorners: false,
+        flippingTime: 750, maxShadowOpacity: 0.35,
+      });
+      flip.loadFromHTML(pages);
+      flip.on('flip', onFlip);
+    } else {
+      flip = simpleFlip(el, pages); // ライブラリが よめない ときの かんたん ひょうじ
+      flip.turnToPage(startPage);
+    }
+    flip.spread = spread;
+    flip.pw = pw;
+    updateIndicator();
+  }
+
+  // まわしたり おおきさが かわったら つくりなおす（ページは そのまま）
+  let resizeTimer = null;
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+      if (!rb || !flip) return;
+      const { spread, pw } = layout();
+      if (spread === flip.spread && Math.abs(pw - flip.pw) < 4) return;
+      buildFlip(rb, pageRatio, flip.getCurrentPageIndex());
+    }, 180);
+  });
+
+  function simpleFlip(el, pages) {
+    let i = 0;
+    el.classList.add('simple');
+    const show = () => pages.forEach((p, k) => { p.hidden = k !== i; });
+    show();
+    return {
+      flipNext() { if (i < pages.length - 1) { i++; show(); onFlip(); } },
+      flipPrev() { if (i > 0) { i--; show(); onFlip(); } },
+      turnToPage(k) { i = k; show(); },
+      getCurrentPageIndex: () => i,
+      getOrientation: () => 'portrait',
+      spread: false,
+      destroy() {},
+    };
+  }
+
+  function destroyFlip() {
+    if (flip) { try { flip.destroy(); } catch { /* もう ない */ } }
+    flip = null;
+  }
+
+  // いま みえている ページの ばんごう
+  function visible() {
+    if (!flip || !rb) return [];
+    const i = flip.getCurrentPageIndex();
+    if (flip.getOrientation() === 'portrait' || i === 0) return [i];
+    return [i, i + 1].filter((k) => k < rb.pages.length);
+  }
+  const atLast = () => visible().includes(rb.pages.length - 1);
+
+  function updateIndicator() {
+    if (!rb) return;
+    const v = visible();
+    $('#r-pos').textContent = v.length ? `${v.map((k) => k + 1).join('-')} / ${rb.pages.length}` : '';
+  }
+
+  function onFlip() {
+    updateIndicator();
+    if (narrate) speakVisible();
+  }
+
+  function next() {
+    if (!flip || endShown) return;
+    stopVoice();
+    if (atLast()) showEnd(true); else flip.flipNext();
+  }
+  function prev() {
+    if (!flip) return;
+    stopVoice();
+    if (endShown) { showEnd(false); return; }
+    flip.flipPrev();
+  }
+
+  function showEnd(on) {
+    endShown = on;
+    endEl.hidden = !on;
+    if (on) {
+      if (!rPreview) { markRead(rb.id); renderShelf(); }
+      $('#r-again').focus({ preventScroll: true });
+      if (narrate) { say('おしまい').catch(() => {}); setNarrate(false, true); }
+    }
   }
 
   function closeReader(fromRoute) {
     if (reader.hidden) return;
     stopVoice();
+    setNarrate(false, true);
+    destroyFlip();
+    host.replaceChildren();
     reader.hidden = true;
     document.body.classList.remove('reading');
+    exitFullscreen();
     rb = null;
     if (!fromRoute && location.hash.startsWith('#book-')) {
       if (pushedBook) history.back();
@@ -187,57 +349,50 @@
     if (lastFocus && document.contains(lastFocus)) lastFocus.focus();
   }
 
-  function renderPage() {
-    stopVoice();
-    const n = rb.pages.length;
-    const atEnd = rp >= n;
-    reader.classList.toggle('is-end', atEnd);
-    if (!atEnd) {
-      const p = rb.pages[rp];
-      const img = $('#r-img');
-      img.src = blobUrl(p.img);
-      img.alt = `${rp + 1}ページめ`;
-      $('#r-text').textContent = p.text;
-      if (rb.pages[rp + 1]) new Image().src = blobUrl(rb.pages[rp + 1].img); // つぎを さきよみ
-    }
-    rPage.classList.remove('turn');
-    void rPage.offsetWidth;
-    rPage.classList.add('turn');
-    $('#r-dots').innerHTML = n > 40 ? '' : Array.from({ length: n + 1 }, (_, i) =>
-      `<span class="${i === rp ? 'on' : ''}${i === n ? ' last' : ''}"></span>`).join('');
-    $('#r-prev').disabled = rp === 0;
-    $('#r-next').disabled = atEnd;
-    if (atEnd && !rPreview) { markRead(rb.id); renderShelf(); }
-    if (narrate) speakPage();
-  }
-
-  function go(d) {
-    if (!rb) return;
-    const next = rp + d;
-    if (next < 0 || next > rb.pages.length) return;
-    rp = next;
-    renderPage();
-  }
-
-  $('#r-prev').addEventListener('click', () => go(-1));
-  $('#r-next').addEventListener('click', () => go(1));
-  $('#r-close').addEventListener('click', () => closeReader(false));
-  $('#r-back').addEventListener('click', () => closeReader(false));
-  $('#r-again').addEventListener('click', () => { rp = 0; renderPage(); });
+  // ---- ひだり/みぎ タップ・スワイプ ----
+  let px = null, swiped = false;
+  [['#z-prev', prev], ['#z-next', next]].forEach(([sel, fn]) => {
+    const z = $(sel);
+    z.addEventListener('pointerdown', (e) => { px = e.clientX; swiped = false; });
+    z.addEventListener('pointerup', (e) => {
+      if (px === null) return;
+      const dx = e.clientX - px;
+      px = null;
+      if (Math.abs(dx) > 40) { swiped = true; if (dx < 0) next(); else prev(); }
+    });
+    z.addEventListener('click', () => { if (swiped) { swiped = false; return; } fn(); });
+  });
   document.addEventListener('keydown', (e) => {
     if (reader.hidden) return;
-    if (e.key === 'ArrowRight') go(1);
-    else if (e.key === 'ArrowLeft') go(-1);
-    else if (e.key === 'Escape') closeReader(false);
+    if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); next(); }
+    else if (e.key === 'ArrowLeft') prev();
+    else if (e.key === 'Escape' && !document.fullscreenElement) closeReader(false);
   });
-  let sx = null, sy = null;
-  rPage.addEventListener('pointerdown', (e) => { sx = e.clientX; sy = e.clientY; });
-  rPage.addEventListener('pointerup', (e) => {
-    if (sx === null) return;
-    const dx = e.clientX - sx, dy = e.clientY - sy;
-    sx = null;
-    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) go(dx < 0 ? 1 : -1);
-  });
+
+  // ---- かくれ メニュー（うえの まんなかを タップ） ----
+  function showMenu(on) {
+    clearTimeout(menuTimer);
+    menu.hidden = !on;
+    if (on) { updateIndicator(); menuTimer = setTimeout(() => showMenu(false), 5000); }
+  }
+  $('#r-handle').addEventListener('click', () => showMenu(menu.hidden));
+  menu.addEventListener('pointerdown', () => showMenu(true));
+  $('#r-close').addEventListener('click', () => closeReader(false));
+  $('#r-full').addEventListener('click', () => (document.fullscreenElement ? exitFullscreen() : enterFullscreen()));
+  $('#r-back').addEventListener('click', () => closeReader(false));
+  $('#r-again').addEventListener('click', () => { showEnd(false); if (flip) flip.turnToPage(0); updateIndicator(); });
+
+  // さいしょの あんない（タップの ばしょ・よこむき）
+  function showHints() {
+    const h = $('#r-hint');
+    let seen = false;
+    try { seen = !!localStorage.getItem('ehondana-hint'); localStorage.setItem('ehondana-hint', '1'); } catch { /* なくても よい */ }
+    const portrait = matchMedia('(orientation: portrait) and (max-width: 900px)').matches;
+    h.classList.toggle('taps', !seen);
+    h.classList.toggle('rotate', portrait);
+    h.hidden = seen && !portrait;
+    setTimeout(() => { h.hidden = true; }, 3200);
+  }
 
   // ---- よみきかせ: Claude の こえ（tts）、なければ たんまつの よみあげ ----
   const canDeviceSpeak = 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
@@ -245,6 +400,7 @@
 
   function say(text) {
     if (tts) return tts.speak(text, { rate: 0.9 });
+    if (!canDeviceSpeak) return Promise.resolve();
     return new Promise((resolve, reject) => {
       const u = new SpeechSynthesisUtterance(text);
       u.lang = 'ja-JP';
@@ -264,26 +420,25 @@
     if (canDeviceSpeak) speechSynthesis.cancel();
   }
 
-  async function speakPage() {
+  async function speakVisible() {
     const token = ++voiceToken;
-    if (!rb) return;
-    const atEnd = rp >= rb.pages.length;
-    const text = atEnd ? 'おしまい' : rb.pages[rp].text.replace(/[「」『』]/g, '').trim();
+    if (!rb || !flip) return;
+    const text = visible().map((k) => rb.pages[k].text.replace(/[「」『』]/g, '').trim()).filter(Boolean).join('\n');
     if (text) {
       try { await say(text); } catch (e) {
-        if (e && e.code === 'not_granted') { tts = null; if (!canDeviceSpeak) voiceBtn.hidden = true; }
-        if (token !== voiceToken) return;
+        if (e && e.code === 'not_granted') { tts = null; setupVoice(); }
       }
     }
-    if (token !== voiceToken || atEnd || !narrate) return;
-    voiceTimer = setTimeout(() => { if (token === voiceToken && narrate) go(1); }, text ? 1300 : 4000);
+    if (token !== voiceToken || !narrate) return;
+    voiceTimer = setTimeout(() => { if (token === voiceToken && narrate) next(); }, text ? 1300 : 4500);
   }
 
-  function setNarrate(on) {
+  function setNarrate(on, quiet) {
     narrate = on;
     voiceBtn.setAttribute('aria-pressed', String(on));
     voiceBtn.textContent = on ? '⏸ とめる' : '🔊 よんで';
-    if (on) speakPage(); else stopVoice();
+    if (quiet) return;
+    if (on) { showMenu(false); speakVisible(); } else stopVoice();
   }
   voiceBtn.addEventListener('click', () => setNarrate(!narrate));
   function setupVoice() { voiceBtn.hidden = !(tts || canDeviceSpeak); }
@@ -468,7 +623,7 @@
     const id = btn.closest('[data-sub]').dataset.sub;
     const item = mine.find((x) => x.id === id);
     if (!item) return;
-    if (btn.dataset.mine === 'preview') { openReader(item, { preview: true }); return; }
+    if (btn.dataset.mine === 'preview') { enterFullscreen(); openReader(item, { preview: true }); return; }
     if (!confirmTwice(btn, 'ほんとうに とりさげる？')) return;
     await editSub(uid, (items) => items.filter((x) => x.id !== id), 'とりさげました');
   });
@@ -583,7 +738,7 @@
     const item = queue().find((x) => x.id === id && x.owner === owner);
     if (!item) return;
     const act = btn.dataset.q;
-    if (act === 'preview') return openReader(item, { preview: true });
+    if (act === 'preview') { enterFullscreen(); return openReader(item, { preview: true }); }
     if (act === 'return') { returning = id; renderAdmin(); row.querySelector('[data-note]')?.focus(); return; }
     if (act === 'return-cancel') { returning = null; adminDirty = false; renderAdmin(); return; }
     btn.disabled = true;
@@ -615,7 +770,7 @@
     const ref = db.doc('books/' + b.id);
     const act = btn.dataset.b;
     try {
-      if (act === 'read') return openReader(b, { preview: b.hidden });
+      if (act === 'read') { enterFullscreen(); return openReader(b, { preview: b.hidden }); }
       if (act === 'edit') { editing = b.id; renderAdmin(); return; }
       if (act === 'cancel') { editing = null; adminDirty = false; renderAdmin(); return; }
       if (act === 'save') {
