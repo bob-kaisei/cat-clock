@@ -13,29 +13,50 @@
   <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
+  <nav id="topnav" class="topnav" aria-label="ほんだな">
+    <a href="#" data-nav="shelf">みんなの えほんだな</a>
+    <a href="#mine" data-nav="mine"><span class="heart">♥</span> じぶんの ほんだな</a>
+  </nav>
+
   <!-- ============ ほんだな ============ -->
   <main id="view-shelf" class="view shelf-view">
     <header class="top">
       <h1>みんなの えほんだな</h1>
-      <p id="top-msg">よみたい えほんを えらんでね</p>
+      <p>よみたい えほんを えらんでね</p>
     </header>
-
-    <div id="night-cta" class="night-cta" hidden>
-      <button id="night-go" class="night-btn" type="button">
-        <b>ねる まえの えほん</b>
-        <small>5さつ えらんで、じゅんばんに よもう</small>
-      </button>
-    </div>
-
-    <section id="fav-wrap" class="fav-wrap" hidden aria-labelledby="fav-head">
-      <h2 id="fav-head" class="shelf-head"><span class="heart">♥</span> すきな えほん</h2>
-      <ul id="fav-shelf" class="shelf"></ul>
-    </section>
-    <h2 id="all-head" class="shelf-head" hidden>ぜんぶの えほん</h2>
 
     <div id="ages" class="ages" role="group" aria-label="ねんれい" hidden></div>
     <p id="shelf-status" class="status" role="status">よみこみちゅう…</p>
     <ul id="shelf" class="shelf"></ul>
+
+    <details class="parents">
+      <summary>おうちの かたへ</summary>
+      <div class="parents-body">
+        <p>図書館が近くになくても、有料の読み放題に入らなくても、子どもが絵本をたくさん読めるようにするための本棚です。無料・広告なしで、動画のように次々と勝手に流れることもありません。</p>
+        <ul>
+          <li>表紙をタップすると全画面で開きます。画面の右半分をタップすると次へ、左半分で前へ。横向きにすると見開きで読めます。</li>
+          <li>画面の上のまんなかをタップすると「とじる」「よんで（読み聞かせ）」が出ます。</li>
+          <li>読んだ絵本には「よんだ」、途中でとじた絵本には「つづきから」の印がつき、次に開くとそのページから読めます（この端末の中だけに保存されます）。</li>
+          <li>表紙の右下の ♡ をタップすると「じぶんの ほんだな」に入ります。何度も読む本をすぐ出せます。</li>
+          <li>「じぶんの ほんだな」の「ねる まえに 3さつ よむ」では、好きな本から3冊まで選んで順番に読めます。1冊読み終わるごとに「つぎの えほん」が出て、最後に「おやすみなさい」になります。勝手に次が始まることはありません。前の晩に選んだ本は最初から選ばれています。</li>
+        </ul>
+      </div>
+    </details>
+  </main>
+
+  <!-- ============ じぶんの ほんだな ============ -->
+  <main id="view-mine" class="view shelf-view" hidden>
+    <header class="top">
+      <h1>じぶんの ほんだな</h1>
+      <p id="mine-msg">すきな えほんが ならんでいるよ</p>
+    </header>
+
+    <div id="night-cta" class="night-cta" hidden>
+      <button id="night-go" class="btn lav" type="button">ねる まえに 3さつ よむ</button>
+    </div>
+
+    <ul id="fav-shelf" class="shelf"></ul>
+    <p id="mine-empty" class="mine-empty" hidden>みんなの えほんだなで、えほんの <span class="heart">♡</span> を おしてね。<br>ここに ならぶよ。</p>
 
     <div id="pick-bar" class="pick-bar" hidden>
       <span id="pick-msg" class="pick-msg" role="status"></span>
@@ -46,19 +67,6 @@
       </div>
     </div>
 
-    <details class="parents">
-      <summary>おうちの かたへ</summary>
-      <div class="parents-body">
-        <p>図書館が近くになくても、有料の読み放題に入らなくても、子どもが絵本をたくさん読めるようにするための本棚です。無料・広告なしで、動画のように次々と勝手に流れることもありません。</p>
-        <ul>
-          <li>表紙をタップすると全画面で開きます。画面の右半分をタップすると次へ、左半分で前へ。横向きにすると見開きで読めます。</li>
-          <li>画面の上のまんなかをタップすると「とじる」「よんで（読み聞かせ）」が出ます。</li>
-          <li>読んだ絵本には「よんだ」、途中でとじた絵本には「つづきから」の印がつき、次に開くとそのページから読めます（この端末の中だけに保存されます）。</li>
-          <li>表紙の右下の ♡ をタップすると「すきな えほん」の棚に入ります。何度も読む本をすぐ出せます。</li>
-          <li>「ねる まえの えほん」では、5冊まで選んで順番に読めます。1冊読み終わるごとに「つぎの えほん」が出て、5冊目で「おやすみなさい」になります。勝手に次が始まることはありません。前の晩に選んだ本は最初から選ばれています。</li>
-        </ul>
-      </div>
-    </details>
   </main>
 
   <!-- ============ かんりしつ（うんえい だけ） ============ -->

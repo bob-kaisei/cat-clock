@@ -92,25 +92,26 @@
 
   // ---- ねる まえの 5さつ ----
   const NIGHT_KEY = 'ehondana-night-v1';
-  const NIGHT_MAX = 5;
-  let picking = null; // えらんでいる とちゅう: [id, …]
+  const NIGHT_MAX = 3;
+  let picking = null; // えらんでいる とちゅう: [id, …]（じぶんの ほんだな だけ）
   let night = null;   // よんでいる とちゅう: { ids, i }
   const lastNight = () => { try { return JSON.parse(localStorage.getItem(NIGHT_KEY)) || []; } catch { return []; } };
 
   function card(b, ctx) {
     const { r, pos, fresh, fav } = ctx;
-    const pick = picking ? picking.indexOf(b.id) : -1;
+    const sel = ctx.mine ? picking : null;
+    const pick = sel ? sel.indexOf(b.id) : -1;
     const isFav = fav.includes(b.id);
     return `
-      <li class="${pick >= 0 ? 'picked' : ''}"><button class="book" data-open="${esc(b.id)}" aria-label="${esc(b.title)}"${picking ? ` aria-pressed="${pick >= 0}"` : ''}>
+      <li class="${pick >= 0 ? 'picked' : ''}"><button class="book" data-open="${esc(b.id)}" aria-label="${esc(b.title)}"${sel ? ` aria-pressed="${pick >= 0}"` : ''}>
         <span class="cv">
           <img src="${coverUrl(b)}" alt="" loading="lazy">
-          ${picking ? (pick >= 0 ? `<span class="pick-no">${pick + 1}</span>` : '')
+          ${sel ? (pick >= 0 ? `<span class="pick-no">${pick + 1}</span>` : '')
             : pos[b.id] ? '<span class="new cont">つづきから</span>' : fresh.has(b.id) && !r[b.id] ? '<span class="new">あたらしい</span>' : ''}
-          ${!picking && r[b.id] ? '<span class="done">よんだ</span>' : ''}
+          ${!sel && r[b.id] ? '<span class="done">よんだ</span>' : ''}
         </span>
         <span class="nm">${esc(b.title)}</span>
-      </button>${picking ? '' : `<button type="button" class="fav" data-fav="${esc(b.id)}" aria-pressed="${isFav}" aria-label="すき">${isFav ? '♥' : '♡'}</button>`}</li>`;
+      </button>${sel ? '' : `<button type="button" class="fav" data-fav="${esc(b.id)}" aria-pressed="${isFav}" aria-label="すき">${isFav ? '♥' : '♡'}</button>`}</li>`;
   }
 
   const shelfBooks = () => books.filter((b) => !b.hidden && b.pages.length).sort((a, b) => b.createdAt - a.createdAt);
@@ -125,16 +126,15 @@
       // あたらしい しるしは、2しゅうかん いないの あたらしい 3さつ だけ
       fresh: new Set(all.filter((b) => now - b.createdAt < NEW_DAYS * 864e5).slice(0, 3).map((b) => b.id)),
     };
+    // じぶんの ほんだな（♡ を おした えほん）
+    if (picking) picking = picking.filter((id) => fav.includes(id));
+    if (picking && !fav.length) picking = null;
     document.body.classList.toggle('picking', !!picking);
-    $('#top-msg').textContent = picking ? `よみたい えほんを ${NIGHT_MAX}さつ まで えらんでね` : 'よみたい えほんを えらんでね';
-    $('#night-cta').hidden = !!picking || all.length < 2;
+    $('#mine-msg').textContent = picking ? `よみたい えほんを ${NIGHT_MAX}さつ まで えらんでね` : 'すきな えほんが ならんでいるよ';
+    $('#night-cta').hidden = !!picking || !fav.length;
+    $('#mine-empty').hidden = !!fav.length;
     renderPickBar();
-
-    // すきな えほんの たな
-    const favBooks = fav.map((id) => all.find((b) => b.id === id));
-    $('#fav-wrap').hidden = !favBooks.length;
-    $('#fav-shelf').innerHTML = favBooks.map((b) => card(b, ctx)).join('');
-    $('#all-head').hidden = !favBooks.length;
+    $('#fav-shelf').innerHTML = fav.map((id) => card(all.find((b) => b.id === id), { ...ctx, mine: true })).join('');
 
     renderAgeChips(all);
     const shown = all.filter((b) => ageFilter === 'all' || b.age === ageFilter);
@@ -175,20 +175,18 @@
   }
   function startPick() {
     const ok = new Set(shelfBooks().map((b) => b.id));
-    picking = lastNight().filter((id) => ok.has(id)).slice(0, NIGHT_MAX); // まえと おなじ えほんを えらんで おく
+    const fav = favs().filter((id) => ok.has(id));
+    picking = lastNight().filter((id) => fav.includes(id)).slice(0, NIGHT_MAX); // まえと おなじ えほんを えらんで おく
+    if (!picking.length && fav.length <= NIGHT_MAX) picking = fav.slice(); // すくなければ ぜんぶ
     renderShelf();
-    $('#view-shelf').scrollIntoView({ block: 'start' });
   }
   function stopPick() { picking = null; renderShelf(); }
   function pickAuto() {
-    const all = shelfBooks().filter((b) => ageFilter === 'all' || b.age === ageFilter).map((b) => b.id);
+    const ok = new Set(shelfBooks().map((b) => b.id));
+    const all = favs().filter((id) => ok.has(id));
     if (picking.length >= Math.min(NIGHT_MAX, all.length)) picking = [];
     const shuffle = (a) => a.map((v) => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map((x) => x[1]);
-    const fav = new Set(favs());
-    const rest = all.filter((id) => !picking.includes(id));
-    // すきな えほんを さきに、のこりは ばらばらに
-    const order = [...shuffle(rest.filter((id) => fav.has(id))), ...shuffle(rest.filter((id) => !fav.has(id)))];
-    picking = [...picking, ...order].slice(0, NIGHT_MAX);
+    picking = [...picking, ...shuffle(all.filter((id) => !picking.includes(id)))].slice(0, NIGHT_MAX);
     renderShelf();
   }
   function startNight() {
@@ -226,7 +224,7 @@
     const b = e.target.closest('[data-open]');
     if (!b) return;
     const id = b.dataset.open;
-    if (picking) {
+    if (picking && e.currentTarget.id === 'fav-shelf') {
       const i = picking.indexOf(id);
       if (i >= 0) picking.splice(i, 1);
       else if (picking.length >= NIGHT_MAX) { toast(`${NIGHT_MAX}さつ まで だよ`); return; }
@@ -247,15 +245,23 @@
   // ================================================================
   let pushedBook = false;
 
+  let curView = 'shelf';
   function showView(name) {
+    if (name !== curView) window.scrollTo(0, 0);
+    curView = name;
     $('#view-shelf').hidden = name !== 'shelf';
+    $('#view-mine').hidden = name !== 'mine';
+    $('#topnav').hidden = name === 'admin';
+    document.querySelectorAll('#topnav a').forEach((a) => {
+      if (a.dataset.nav === name) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    });
     $('#view-admin').hidden = name !== 'admin';
   }
 
   function route() {
     const h = location.hash.slice(1);
     if (h.startsWith('book-')) {
-      showView('shelf');
+      if (!$('#view-admin').hidden) showView('shelf'); // ほんを とじたら もとの たなに もどる
       const b = books.find((x) => x.id === h.slice(5) && !x.hidden);
       if (night && night.ids[night.i] !== (b && b.id)) night = null; // もどる・すすむで ほかの ほんに いったら おわり
       if (b) openReader(b, {});
@@ -263,7 +269,8 @@
       return;
     }
     closeReader(true);
-    showView(h === 'admin' ? 'admin' : 'shelf');
+    if (h !== 'mine' && picking) { picking = null; renderShelf(); }
+    showView(h === 'admin' || h === 'mine' ? h : 'shelf');
     if (h === 'admin') renderAdminGate();
   }
   window.addEventListener('hashchange', () => {
