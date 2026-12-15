@@ -8,7 +8,7 @@
   const $ = (s) => document.querySelector(s);
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const AGE = { baby: '0〜2さい', small: '3〜5さい', big: '6さい〜' };
-  const MAX_PAGES = 60;
+  const MAX_PAGES = 80;
   const READS_KEY = 'ehondana-reads-v2';
   const NEW_DAYS = 14;
 
@@ -37,12 +37,15 @@
       author: String(r.author || '').slice(0, 40),
       age: AGE[r.age] ? r.age : 'small',
       summary: String(r.summary || '').slice(0, 200),
+      source: String(r.source || '').slice(0, 200),
+      license: ['pd', 'perm', 'ccby', 'other'].includes(r.license) ? r.license : '',
       pages,
       cover,
       createdAt: typeof r.createdAt === 'number' ? r.createdAt : 0,
       hidden: !!r.hidden,
     };
   }
+  const pageUrl = (p) => (p.url && /^(blob:|\/_blob\/)/.test(p.url) ? p.url : blobUrl(p.img)); // プレビューは まだ おくっていない がぞうも
   const coverUrl = (b) => (b.pages[b.cover] ? blobUrl(b.pages[b.cover].img) : '');
 
   // ---- よんだ しるし（この たんまつ だけ） ----
@@ -323,7 +326,7 @@
     reader.hidden = false;
     document.body.classList.add('reading');
     $('#z-next').focus({ preventScroll: true });
-    const ratio = await imgRatio(blobUrl(book.pages[0].img));
+    const ratio = await imgRatio(pageUrl(book.pages[0]));
     if (rb !== book) return;
     // ぶんが ある ほんは、えの したに もじの ばしょを ぶん たかく する
     const hasText = book.pages.some((p) => p.text);
@@ -358,7 +361,7 @@
       d.className = 'pf-page';
       if (i === 0) d.dataset.density = 'hard';
       const im = document.createElement('img');
-      im.src = blobUrl(p.img);
+      im.src = pageUrl(p);
       im.alt = `${i + 1}ページめ`;
       im.draggable = false;
       const inner = document.createElement('div');
@@ -604,79 +607,236 @@
   setupVoice();
 
   // ================================================================
-  // かんりしつ（うんえい だけ）
+  // 管理室（運営だけ。本棚からは リンクしない: #admin）
   // ================================================================
-  let adminTab = 'books';
-  let editing = null;
-  let adminDirty = false;
-  let draft = [];      // { key, file, url, text }
-  let draftCover = 0;
+  const LICENSE = { pd: 'パブリックドメイン', perm: '作者の許可あり', ccby: 'CC BY', other: 'その他' };
+  let ed = null;          // へんしゅう ちゅうの えほん
+  let edDirty = false;
+  let replaceKey = null;
   let posting = false;
+  const admQ = $('#adm-q');
+  const admF = $('#adm-f');
 
   function renderAdminGate() {
     const ok = !!(db && isAdmin);
     $('#admin-gate').hidden = ok;
     $('#admin-main').hidden = !ok;
-    if (ok && !assets) $('#post-progress').textContent = 'アップロードの じゅんびちゅう…';
-    else if (ok) $('#post-progress').textContent = '';
   }
 
-  document.querySelectorAll('[data-tab]').forEach((t) => t.addEventListener('click', () => {
-    adminTab = t.dataset.tab;
-    document.querySelectorAll('[data-tab]').forEach((x) => x.setAttribute('aria-pressed', String(x === t)));
-    $('#admin-books').hidden = adminTab !== 'books';
-    $('#post-form').hidden = adminTab !== 'add';
-  }));
-
-  // ---- えほんを ついか ----
-  function addFiles(files) {
-    const ok = [...files].filter((f) => /^image\/(png|jpeg|webp|gif)$/.test(f.type))
-      .sort((a, b) => a.name.localeCompare(b.name, 'ja', { numeric: true }));
-    if (ok.length < files.length) toast('がぞう（PNG・JPEG・WebP・GIF）だけ えらべます', true);
-    const room = MAX_PAGES - draft.length;
-    if (ok.length > room) toast(`ページは ${MAX_PAGES}まいまでです`, true);
-    ok.slice(0, Math.max(0, room)).forEach((file) => draft.push({ key: newId('p'), file, url: URL.createObjectURL(file), text: '' }));
-    renderDraft();
+  // 確認が必要な点
+  function warnings(b) {
+    const w = [];
+    if (!b.license) w.push('権利 未設定');
+    if (!b.source) w.push('出典なし');
+    if (!b.pages.some((p) => p.text)) w.push('本文なし');
+    return w;
   }
 
-  function renderDraft() {
-    $('#pages').innerHTML = draft.map((p, i) => `
-      <li class="pg" data-key="${p.key}">
-        <div class="pg-img"><img src="${p.url}" alt="${i + 1}ページめ"></div>
-        <label class="field"><span>よみあげる ぶん（なくても OK）</span><textarea data-text="${p.key}" maxlength="600">${esc(p.text)}</textarea></label>
+  function renderAdmin() {
+    if (!isAdmin) return;
+    const all = books.slice().sort((a, b) => b.createdAt - a.createdAt);
+    const pub = all.filter((b) => !b.hidden);
+    $('#adm-stats').innerHTML = [
+      ['公開中', pub.length + '冊'], ['非公開', (all.length - pub.length) + '冊'],
+      ['ページ', all.reduce((n, b) => n + b.pages.length, 0) + '枚'],
+      ['要確認', all.filter((b) => warnings(b).length).length + '冊'],
+    ].map(([k, v]) => `<div><span>${k}</span><b>${v}</b></div>`).join('');
+    const q = admQ.value.trim().toLowerCase();
+    const f = admF.value;
+    const shown = all.filter((b) => (!q || [b.title, b.author, b.source].join(' ').toLowerCase().includes(q))
+      && (f === 'all' || (f === 'pub' && !b.hidden) || (f === 'hid' && b.hidden) || (f === 'warn' && warnings(b).length)));
+    $('#admin-books').innerHTML = shown.length ? shown.map((b) => {
+      const w = warnings(b);
+      return `
+      <li class="row${b.hidden ? ' dim' : ''}" data-book="${esc(b.id)}">
+        <img src="${coverUrl(b)}" alt="">
+        <div>
+          <h3><button type="button" class="linkish" data-b="edit">${esc(b.title)}</button></h3>
+          <div class="meta"><span>作・絵 ${esc(b.author)}</span><span class="chip mint">${AGE[b.age]}</span><span>${b.pages.length}ページ</span><span>${fmtDate(b.createdAt)}</span>
+            ${b.hidden ? '<span class="chip pink">非公開</span>' : ''}${b.license ? `<span>${LICENSE[b.license]}</span>` : ''}</div>
+          ${w.length ? `<div class="warn">${w.map((x) => `<span class="chip butter">${x}</span>`).join('')}</div>` : ''}
+          <div class="acts">
+            <button class="btn small" data-b="edit">編集</button>
+            <button class="btn small sky" data-b="read">プレビュー</button>
+            <button class="btn small ghost" data-b="hide">${b.hidden ? '公開する' : '非公開にする'}</button>
+            <button class="btn small danger" data-b="del">削除</button>
+          </div>
+        </div>
+      </li>`;
+    }).join('') : `<li class="note">${all.length ? '該当する絵本はありません。' : 'まだ絵本がありません。「絵本を追加」から登録してください。'}</li>`;
+  }
+  admQ.addEventListener('input', renderAdmin);
+  admF.addEventListener('change', renderAdmin);
+
+  // ボタンを 2かい おすと じっこう（confirm() の かわり）
+  function confirmTwice(btn, label) {
+    if (btn.dataset.armed) return true;
+    btn.dataset.armed = '1';
+    const old = btn.textContent;
+    btn.textContent = label;
+    setTimeout(() => { if (document.contains(btn)) { delete btn.dataset.armed; btn.textContent = old; } }, 4000);
+    return false;
+  }
+
+  $('#admin-books').addEventListener('click', async (e) => {
+    const btn = e.target.closest('[data-b]');
+    if (!btn) return;
+    const b = books.find((x) => x.id === btn.closest('[data-book]').dataset.book);
+    if (!b) return;
+    const ref = db.doc('books/' + b.id);
+    const act = btn.dataset.b;
+    try {
+      if (act === 'read') { enterFullscreen(); openReader(b, { preview: true }); return; }
+      if (act === 'edit') { openEditor(b); return; }
+      if (act === 'hide') { btn.disabled = true; await ref.update({ hidden: !b.hidden }); toast(b.hidden ? '公開しました' : '非公開にしました'); }
+      if (act === 'del') {
+        if (!confirmTwice(btn, 'もう一度押すと削除')) return;
+        btn.disabled = true;
+        await ref.delete();
+        toast('削除しました');
+      }
+    } catch {
+      toast('うまくいきませんでした。もう一度試してください。', true);
+      btn.disabled = false;
+    }
+  });
+
+  // ---- へんしゅう がめん ----
+  function showEditor(on) {
+    $('#adm-list').hidden = on;
+    $('#adm-edit').hidden = !on;
+    window.scrollTo(0, 0);
+  }
+
+  function openEditor(b) {
+    ed = b ? {
+      id: b.id, createdAt: b.createdAt, cover: b.cover,
+      pages: b.pages.map((p) => ({ key: newId('p'), img: p.img, file: null, url: blobUrl(p.img), text: p.text })),
+    } : { id: null, createdAt: 0, cover: 0, pages: [] };
+    edDirty = false;
+    $('#ed-h').textContent = b ? '絵本を編集' : '新しい絵本';
+    $('#f-title').value = b ? b.title : '';
+    $('#f-author').value = b ? b.author : '';
+    $('#f-age').value = b ? b.age : 'small';
+    $('#f-license').value = b ? b.license : '';
+    $('#f-source').value = b ? b.source : '';
+    $('#f-summary').value = b ? b.summary : '';
+    $('#f-public').checked = b ? !b.hidden : true;
+    $('#f-rights').checked = !!b;
+    $('#rights-wrap').hidden = !!b;
+    $('#bulk-apply').closest('details').open = false;
+    $('#post-progress').textContent = assets ? '' : 'アップロードの準備中…';
+    renderPages();
+    showEditor(true);
+    $('#f-title').focus({ preventScroll: true });
+  }
+
+  function closeEditor() {
+    if (ed) ed.pages.forEach((p) => { if (p.file) URL.revokeObjectURL(p.url); });
+    ed = null;
+    edDirty = false;
+    showEditor(false);
+    renderAdmin();
+  }
+
+  function renderPages() {
+    $('#ed-count').textContent = ed.pages.length;
+    $('#f-bulk').value = ed.pages.map((p) => p.text).join('\n---\n');
+    $('#pages').innerHTML = ed.pages.map((p, i) => `
+      <li class="pg${i === ed.cover ? ' is-cover' : ''}" data-key="${p.key}">
+        <div class="pg-img"><img src="${esc(p.url)}" alt="${i + 1}ページ目">${p.file ? '<span class="pg-new">未保存</span>' : ''}</div>
+        <label class="field"><span>${i + 1}ページ目の文（読み上げにも使います）</span><textarea data-text="${p.key}" maxlength="600">${esc(p.text)}</textarea></label>
         <div class="pg-tools">
-          <button type="button" class="btn small ghost ${i === draftCover ? 'on' : ''}" data-pg="cover" aria-pressed="${i === draftCover}">ひょうし</button>
-          <button type="button" class="btn small ghost" data-pg="up" ${i === 0 ? 'disabled' : ''}>まえへ</button>
-          <button type="button" class="btn small ghost" data-pg="down" ${i === draft.length - 1 ? 'disabled' : ''}>うしろへ</button>
-          <button type="button" class="btn small danger" data-pg="del">けす</button>
+          <button type="button" class="btn small ghost ${i === ed.cover ? 'on' : ''}" data-pg="cover" aria-pressed="${i === ed.cover}">${i === ed.cover ? '表紙' : '表紙にする'}</button>
+          <button type="button" class="btn small ghost" data-pg="up" ${i === 0 ? 'disabled' : ''} aria-label="前へ">↑ 前へ</button>
+          <button type="button" class="btn small ghost" data-pg="down" ${i === ed.pages.length - 1 ? 'disabled' : ''} aria-label="後ろへ">↓ 後ろへ</button>
+          <button type="button" class="btn small ghost" data-pg="replace">画像を差し替え</button>
+          <button type="button" class="btn small danger" data-pg="del">削除</button>
         </div>
       </li>`).join('');
   }
 
-  $('#pages').addEventListener('input', (e) => {
-    const k = e.target.dataset.text;
-    const p = k && draft.find((x) => x.key === k);
-    if (p) p.text = e.target.value;
+  $('#adm-new').addEventListener('click', () => openEditor(null));
+  $('#ed-back').addEventListener('click', (e) => {
+    if (edDirty && !confirmTwice(e.currentTarget, '保存せずに戻る')) return;
+    closeEditor();
   });
+  $('#adm-edit').addEventListener('input', (e) => {
+    edDirty = true;
+    const k = e.target.dataset.text;
+    const p = k && ed.pages.find((x) => x.key === k);
+    if (p) { p.text = e.target.value; $('#f-bulk').value = ed.pages.map((x) => x.text).join('\n---\n'); }
+  });
+
   $('#pages').addEventListener('click', (e) => {
     const btn = e.target.closest('[data-pg]');
     if (!btn) return;
-    const i = draft.findIndex((x) => x.key === btn.closest('.pg').dataset.key);
-    const coverKey = draft[draftCover] && draft[draftCover].key;
+    const i = ed.pages.findIndex((x) => x.key === btn.closest('.pg').dataset.key);
+    const coverKey = ed.pages[ed.cover] && ed.pages[ed.cover].key;
     const act = btn.dataset.pg;
-    if (act === 'cover') { draftCover = i; renderDraft(); return; }
-    if (act === 'up' && i > 0) [draft[i - 1], draft[i]] = [draft[i], draft[i - 1]];
-    if (act === 'down' && i < draft.length - 1) [draft[i + 1], draft[i]] = [draft[i], draft[i + 1]];
-    if (act === 'del') { URL.revokeObjectURL(draft[i].url); draft.splice(i, 1); }
-    draftCover = Math.max(0, draft.findIndex((x) => x.key === coverKey));
-    renderDraft();
+    if (act === 'replace') { replaceKey = ed.pages[i].key; $('#f-replace').click(); return; }
+    if (act === 'del' && !confirmTwice(btn, 'もう一度で削除')) return;
+    edDirty = true;
+    if (act === 'cover') { ed.cover = i; renderPages(); return; }
+    if (act === 'up' && i > 0) [ed.pages[i - 1], ed.pages[i]] = [ed.pages[i], ed.pages[i - 1]];
+    if (act === 'down' && i < ed.pages.length - 1) [ed.pages[i + 1], ed.pages[i]] = [ed.pages[i], ed.pages[i + 1]];
+    if (act === 'del') { if (ed.pages[i].file) URL.revokeObjectURL(ed.pages[i].url); ed.pages.splice(i, 1); }
+    ed.cover = Math.max(0, ed.pages.findIndex((x) => x.key === coverKey));
+    renderPages();
+    const moved = $(`.pg[data-key="${btn.closest('.pg') ? btn.closest('.pg').dataset.key : ''}"]`);
+    if (moved && act !== 'del') moved.scrollIntoView({ block: 'nearest' });
   });
 
+  const isImg = (f) => /^image\/(png|jpeg|webp|gif)$/.test(f.type);
+  function addFiles(files) {
+    const ok = [...files].filter(isImg).sort((a, b) => a.name.localeCompare(b.name, 'ja', { numeric: true }));
+    if (ok.length < files.length) toast('画像（PNG・JPEG・WebP・GIF）だけ追加できます', true);
+    const room = MAX_PAGES - ed.pages.length;
+    if (ok.length > room) toast(`ページは ${MAX_PAGES}枚までです`, true);
+    ok.slice(0, Math.max(0, room)).forEach((file) => ed.pages.push({ key: newId('p'), img: null, file, url: URL.createObjectURL(file), text: '' }));
+    if (ok.length) edDirty = true;
+    renderPages();
+  }
   const drop = $('#drop');
   $('#f-files').addEventListener('change', (e) => { addFiles(e.target.files); e.target.value = ''; });
   ['dragenter', 'dragover'].forEach((t) => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.add('over'); }));
   ['dragleave', 'drop'].forEach((t) => drop.addEventListener(t, () => drop.classList.remove('over')));
   drop.addEventListener('drop', (e) => { e.preventDefault(); addFiles(e.dataTransfer.files); });
+  $('#f-replace').addEventListener('change', (e) => {
+    const f = e.target.files[0];
+    e.target.value = '';
+    const p = ed && ed.pages.find((x) => x.key === replaceKey);
+    if (!f || !p) return;
+    if (!isImg(f)) { toast('画像（PNG・JPEG・WebP・GIF）を選んでください', true); return; }
+    if (p.file) URL.revokeObjectURL(p.url);
+    Object.assign(p, { file: f, url: URL.createObjectURL(f) });
+    edDirty = true;
+    renderPages();
+  });
+
+  $('#bulk-apply').addEventListener('click', () => {
+    const parts = $('#f-bulk').value.split(/\n[ \t]*---[ \t]*\n/).map((t) => t.trim());
+    if (parts.length > ed.pages.length) toast(`ページ数（${ed.pages.length}）より多い分は入りません（${parts.length}区切り）`, true);
+    ed.pages.forEach((p, i) => { p.text = (parts[i] || '').slice(0, 600); });
+    edDirty = true;
+    renderPages();
+    toast('ページに反映しました（まだ保存していません）');
+  });
+
+  function edBook() {
+    return {
+      id: ed.id || 'preview',
+      title: $('#f-title').value.trim() || 'むだい',
+      author: $('#f-author').value.trim(),
+      pages: ed.pages.map((p) => ({ img: p.img, url: p.url, text: p.text.trim() })),
+      cover: ed.cover,
+    };
+  }
+  $('#ed-preview').addEventListener('click', () => {
+    if (!ed.pages.length) { toast('ページの画像を追加してください', true); return; }
+    enterFullscreen();
+    openReader(edBook(), { preview: true });
+  });
 
   // おおきすぎる がぞうを ちいさく（ながい へん 2000px・JPEG）
   async function shrink(file) {
@@ -697,139 +857,62 @@
     } catch { return file; }
   }
 
-  $('#post-form').addEventListener('submit', async (e) => {
+  $('#adm-edit').addEventListener('submit', async (e) => {
     e.preventDefault();
-    if (posting) return;
+    if (posting || !ed) return;
     const title = $('#f-title').value.trim();
     const author = $('#f-author').value.trim();
-    if (!title) { toast('タイトルを いれてね', true); $('#f-title').focus(); return; }
-    if (!author) { toast('さく・え を いれてね', true); $('#f-author').focus(); return; }
-    if (!draft.length) { toast('ページの がぞうを えらんでね', true); return; }
-    if (!$('#f-rights').checked) { toast('きょかの かくにんに チェックしてね', true); return; }
-    if (!assets) { toast('アップロードの じゅんびが まだです。すこし まってね', true); return; }
+    if (!title) { toast('タイトルを入力してください', true); $('#f-title').focus(); return; }
+    if (!author) { toast('作・絵を入力してください', true); $('#f-author').focus(); return; }
+    if (!ed.pages.length) { toast('ページの画像を追加してください', true); return; }
+    if (!$('#f-rights').checked) { toast('公開してよい作品かの確認にチェックしてください', true); return; }
+    const toUpload = ed.pages.filter((p) => p.file);
+    if (toUpload.length && !assets) { toast('アップロードの準備がまだです。少し待ってください', true); return; }
 
     posting = true;
     const btn = $('#post-submit');
     const prog = $('#post-progress');
     btn.disabled = true;
     try {
-      const pages = [];
-      for (let i = 0; i < draft.length; i++) {
-        prog.textContent = `がぞうを おくっています… ${i + 1} / ${draft.length}`;
-        const res = await assets.upload(await shrink(draft[i].file));
-        pages.push({ img: res.id, text: draft[i].text.trim().slice(0, 600) });
+      for (let i = 0; i < toUpload.length; i++) {
+        prog.textContent = `画像を送信中… ${i + 1} / ${toUpload.length}`;
+        const p = toUpload[i];
+        const res = await assets.upload(await shrink(p.file));
+        URL.revokeObjectURL(p.url);
+        Object.assign(p, { img: res.id, file: null, url: blobUrl(res.id) });
       }
-      prog.textContent = 'ほぞん しています…';
+      prog.textContent = '保存中…';
       const age = $('#f-age').value;
-      await db.doc('books/' + newId('b')).set({
+      const lic = $('#f-license').value;
+      const doc = {
         title: title.slice(0, 60),
         author: author.slice(0, 40),
         age: AGE[age] ? age : 'small',
         summary: $('#f-summary').value.trim().slice(0, 200),
-        pages,
-        cover: draftCover,
-        createdAt: Date.now(),
-        hidden: false,
-      });
-      toast('ほんだなに ならべました');
-      draft.forEach((p) => URL.revokeObjectURL(p.url));
-      draft = [];
-      draftCover = 0;
-      $('#post-form').reset();
-      renderDraft();
-      document.querySelector('[data-tab="books"]').click();
+        source: $('#f-source').value.trim().slice(0, 200),
+        license: LICENSE[lic] ? lic : '',
+        pages: ed.pages.map((p) => ({ img: p.img, text: p.text.trim().slice(0, 600) })),
+        cover: ed.cover,
+        hidden: !$('#f-public').checked,
+        updatedAt: Date.now(),
+      };
+      if (ed.id) await db.doc('books/' + ed.id).update(doc);
+      else await db.doc('books/' + newId('b')).set({ ...doc, createdAt: Date.now() });
+      toast(doc.hidden ? '保存しました（非公開）' : '保存しました。本棚に並んでいます');
+      closeEditor();
     } catch (err) {
       const msg = err && err.code === 'unsupported_type' ? err.message
-        : err && err.code === 'quota_exceeded' ? 'ほぞんできる りょうが いっぱいです。'
-          : 'ならべられませんでした。もういちど ためしてね。';
+        : err && err.code === 'quota_exceeded' ? '保存できる容量がいっぱいです。'
+          : '保存できませんでした。もう一度試してください。';
       toast(msg, true);
+      renderPages(); // アップロード できた ぶんは のこす
     } finally {
       posting = false;
       btn.disabled = false;
       prog.textContent = '';
     }
   });
-
-  // ---- ほんだなの えほん ----
-  function typing(list) {
-    const a = document.activeElement;
-    return a && list.contains(a) && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName);
-  }
-
-  function renderAdmin() {
-    if (!isAdmin) return;
-    const list = $('#admin-books');
-    if (typing(list)) { adminDirty = true; return; }
-    adminDirty = false;
-    $('#b-count').textContent = books.length;
-    const all = books.slice().sort((a, b) => b.createdAt - a.createdAt);
-    list.innerHTML = all.length ? all.map((b) => `
-      <li class="row${b.hidden ? ' dim' : ''}" data-book="${esc(b.id)}">
-        <img src="${coverUrl(b)}" alt="">
-        <div>
-          <h3>${esc(b.title)}</h3>
-          <div class="meta"><span>さく・え ${esc(b.author)}</span><span class="chip mint">${AGE[b.age]}</span><span>${b.pages.length}ページ</span><span>${fmtDate(b.createdAt)}</span>${b.hidden ? '<span class="chip pink">かくしています</span>' : ''}</div>
-          <div class="acts">
-            <button class="btn small sky" data-b="read">よむ</button>
-            <button class="btn small ghost" data-b="edit">へんしゅう</button>
-            <button class="btn small ghost" data-b="hide">${b.hidden ? 'ほんだなに だす' : 'かくす'}</button>
-            <button class="btn small danger" data-b="del">けす</button>
-          </div>
-          ${editing === b.id ? `<div class="edit">
-            <label class="field span2"><span>タイトル</span><input data-e="title" maxlength="60" value="${esc(b.title)}"></label>
-            <label class="field"><span>さく・え</span><input data-e="author" maxlength="40" value="${esc(b.author)}"></label>
-            <label class="field"><span>ねんれい</span><select data-e="age">${Object.entries(AGE).map(([k, v]) => `<option value="${k}"${k === b.age ? ' selected' : ''}>${v}</option>`).join('')}</select></label>
-            <label class="field span2"><span>しょうかい</span><textarea data-e="summary" maxlength="200">${esc(b.summary)}</textarea></label>
-            <div class="acts span2"><button class="btn small mint" data-b="save">ほぞん</button><button class="btn small ghost" data-b="cancel">やめる</button></div>
-          </div>` : ''}
-        </div>
-      </li>`).join('') : '<li class="note">まだ えほんが ありません。「えほんを ついか」から ならべてね。</li>';
-  }
-  document.addEventListener('focusout', () => { setTimeout(() => { if (adminDirty) renderAdmin(); }, 0); });
-
-  // ボタンを 2かい おすと じっこう（confirm() の かわり）
-  function confirmTwice(btn, label) {
-    if (btn.dataset.armed) return true;
-    btn.dataset.armed = '1';
-    const old = btn.textContent;
-    btn.textContent = label;
-    setTimeout(() => { if (document.contains(btn)) { delete btn.dataset.armed; btn.textContent = old; } }, 4000);
-    return false;
-  }
-
-  $('#admin-books').addEventListener('click', async (e) => {
-    const btn = e.target.closest('[data-b]');
-    if (!btn) return;
-    const row = btn.closest('[data-book]');
-    const b = books.find((x) => x.id === row.dataset.book);
-    if (!b) return;
-    const ref = db.doc('books/' + b.id);
-    const act = btn.dataset.b;
-    try {
-      if (act === 'read') { enterFullscreen(); openReader(b, { preview: true }); return; }
-      if (act === 'edit') { editing = b.id; renderAdmin(); return; }
-      if (act === 'cancel') { editing = null; adminDirty = false; renderAdmin(); return; }
-      if (act === 'save') {
-        const val = (k) => row.querySelector(`[data-e="${k}"]`).value.trim();
-        const age = val('age');
-        const patch = { title: val('title').slice(0, 60) || b.title, author: val('author').slice(0, 40), age: AGE[age] ? age : b.age, summary: val('summary').slice(0, 200) };
-        editing = null;
-        adminDirty = false;
-        await ref.update(patch);
-        toast('ほぞん しました');
-      }
-      if (act === 'hide') { btn.disabled = true; await ref.update({ hidden: !b.hidden }); toast(b.hidden ? 'ほんだなに だしました' : 'かくしました'); }
-      if (act === 'del') {
-        if (!confirmTwice(btn, 'ほんとうに けす？')) return;
-        btn.disabled = true;
-        await ref.delete();
-        toast('けしました');
-      }
-    } catch {
-      toast('うまく いきませんでした。もういちど ためしてね。', true);
-      btn.disabled = false;
-    }
-  });
+  window.addEventListener('beforeunload', (e) => { if (edDirty) e.preventDefault(); });
 
   // ================================================================
   // はじまり
@@ -866,7 +949,7 @@
     renderAdminGate();
     renderAdmin();
     claude.use('tts').then((t) => { tts = t; setupVoice(); });
-    if (isAdmin) claude.use('assets').then((a) => { assets = a; renderAdminGate(); });
+    if (isAdmin) claude.use('assets').then((a) => { assets = a; if (ed) $('#post-progress').textContent = ''; });
   }
 
   start();

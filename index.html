@@ -69,43 +69,76 @@
 
   </main>
 
-  <!-- ============ かんりしつ（うんえい だけ） ============ -->
+  <!-- ============ 管理室（運営だけ・本棚からはリンクしない） ============ -->
   <section id="view-admin" class="view admin" hidden>
     <div class="admin-head">
-      <h1>かんりしつ</h1>
-      <a class="btn ghost small" href="#">ほんだなへ もどる</a>
+      <h1>管理室</h1>
+      <a class="btn ghost small" href="#">本棚を見る</a>
     </div>
-    <p id="admin-gate" class="note" hidden>このページは うんえいの ひとだけが つかえます。</p>
+    <p id="admin-gate" class="note" hidden>このページは運営メンバーだけが使えます。</p>
 
-    <div id="admin-main">
-      <div class="tabs" role="tablist">
-        <button class="toggle" data-tab="books" aria-pressed="true">ほんだなの えほん <span id="b-count" class="chip">0</span></button>
-        <button class="toggle" data-tab="add" aria-pressed="false">えほんを ついか</button>
+    <div id="admin-main" hidden>
+      <!-- 一覧 -->
+      <div id="adm-list">
+        <div id="adm-stats" class="adm-stats"></div>
+        <div class="adm-bar">
+          <label class="field adm-q"><span>検索</span><input id="adm-q" type="search" placeholder="タイトル・作者・出典"></label>
+          <label class="field"><span>表示</span>
+            <select id="adm-f"><option value="all">すべて</option><option value="pub">公開中</option><option value="hid">非公開</option><option value="warn">要確認</option></select>
+          </label>
+          <button id="adm-new" class="btn" type="button">絵本を追加</button>
+        </div>
+        <ul id="admin-books" class="rows"></ul>
       </div>
 
-      <ul id="admin-books" class="rows"></ul>
-
-      <form id="post-form" class="card post-form" novalidate hidden>
-        <div class="form-grid">
-          <label class="field span2"><span>タイトル *</span><input id="f-title" maxlength="60" required placeholder="れい：ちいさな ほしの さんぽ"></label>
-          <label class="field"><span>さく・え *</span><input id="f-author" maxlength="40" required placeholder="れい：ゆめの もり"></label>
-          <label class="field"><span>たいしょう ねんれい</span>
-            <select id="f-age"><option value="baby">0〜2さい</option><option value="small" selected>3〜5さい</option><option value="big">6さい〜</option></select>
-          </label>
-          <label class="field span2"><span>しょうかい（おうちの方むけ・なくてもOK）</span><textarea id="f-summary" maxlength="200"></textarea></label>
+      <!-- 編集 -->
+      <form id="adm-edit" class="adm-edit" novalidate hidden>
+        <div class="ed-head">
+          <button type="button" id="ed-back" class="btn ghost small">一覧へ戻る</button>
+          <h2 id="ed-h">新しい絵本</h2>
         </div>
 
+        <div class="card ed-card">
+          <div class="form-grid">
+            <label class="field span2"><span>タイトル（ひらがな・カタカナ中心に）*</span><input id="f-title" maxlength="60" required></label>
+            <label class="field"><span>作・絵 *</span><input id="f-author" maxlength="40" required></label>
+            <label class="field"><span>対象年齢</span>
+              <select id="f-age"><option value="baby">0〜2さい</option><option value="small">3〜5さい</option><option value="big">6さい〜</option></select>
+            </label>
+            <label class="field"><span>権利</span>
+              <select id="f-license"><option value="">未設定</option><option value="pd">パブリックドメイン</option><option value="perm">作者の許可あり</option><option value="ccby">CC BY</option><option value="other">その他</option></select>
+            </label>
+            <label class="field"><span>出典（URL や書誌）</span><input id="f-source" maxlength="200" placeholder="例：Project Gutenberg #14838"></label>
+            <label class="field span2"><span>紹介（保護者向け・任意）</span><textarea id="f-summary" maxlength="200"></textarea></label>
+          </div>
+          <p class="ed-note">ここに入れた内容は、本棚を見る人も読み取れます。個人情報や連絡先は書かないでください。</p>
+        </div>
+
+        <div class="ed-pages-head">
+          <h3>ページ <span id="ed-count" class="chip">0</span></h3>
+          <span class="ed-hint">1枚目が最初に開くページです。表紙に選んだ画像が本棚に並びます。</span>
+        </div>
+        <ol id="pages" class="pages"></ol>
         <label class="drop" id="drop">
           <input id="f-files" type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple>
-          <span class="drop-in"><b>ページの がぞうを えらぶ</b><small>ドラッグしても OK。1まい 1ページで、ファイル名の じゅんに ならびます。</small></span>
+          <span class="drop-in"><b>ページの画像を追加</b><small>複数選択・ドラッグ可。ファイル名の順に後ろへ追加されます。</small></span>
         </label>
-        <ol id="pages" class="pages"></ol>
+        <input id="f-replace" type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
 
-        <div class="agree">
-          <label class="check"><input type="checkbox" id="f-rights"><span>さくしゃから、この ほんだなで むりょうで こうかいする きょかを もらっています。</span></label>
+        <details class="bulk">
+          <summary>本文をまとめて編集</summary>
+          <p class="ed-hint">ページごとの文を <code>---</code> だけの行で区切ります。1ページ目から順に入ります。</p>
+          <label class="field"><span>本文</span><textarea id="f-bulk" rows="10"></textarea></label>
+          <button type="button" id="bulk-apply" class="btn small lav">ページに反映</button>
+        </details>
+
+        <div class="ed-foot">
+          <label class="check"><input type="checkbox" id="f-public" checked><span>本棚に公開する</span></label>
+          <label class="check" id="rights-wrap"><input type="checkbox" id="f-rights"><span>無料で公開してよい作品であることを確認しました</span></label>
           <div class="post-actions">
             <span id="post-progress" class="status" role="status"></span>
-            <button class="btn big" id="post-submit" type="submit">ほんだなに ならべる</button>
+            <button class="btn sky" id="ed-preview" type="button">プレビュー</button>
+            <button class="btn" id="post-submit" type="submit">保存</button>
           </div>
         </div>
       </form>

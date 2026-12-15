@@ -61,13 +61,49 @@ body.reading { overflow: hidden; }
 .parents-body p { margin-top: 0; }
 .parents-body ul { padding-left: 1.2em; margin-bottom: 0; }
 
-/* ---------- かんりしつ ---------- */
-.admin-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin: 12px 0 24px; }
-.admin-head h1 { margin: 0; font-size: clamp(26px, 4vw, 36px); }
-.tabs { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
+/* ---------- 管理室（大人むけ・すこし つめる） ---------- */
+.admin { max-width: 1040px; font-size: 16px; letter-spacing: .01em; }
+.admin-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin: 12px 0 20px; }
+.admin-head h1 { margin: 0; font-size: clamp(26px, 4vw, 34px); }
 .admin-foot { text-align: center; margin-top: 48px; font-size: var(--fs-s); }
+.adm-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 18px; }
+.adm-stats div { padding: 12px 16px; border-radius: var(--r-m); background: var(--surface); box-shadow: var(--shadow); display: grid; }
+.adm-stats span { font-size: var(--fs-s); color: var(--ink-soft); font-weight: 700; }
+.adm-stats b { font-size: 24px; font-weight: 900; }
+@media (max-width: 560px) { .adm-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.adm-bar { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; margin-bottom: 18px; }
+.adm-bar .adm-q { flex: 1 1 240px; }
+.adm-bar .btn { margin-left: auto; }
+.row .warn { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.linkish { padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.linkish:hover { color: var(--accent); text-decoration: underline; }
 
-.post-form { max-width: 920px; padding: clamp(18px, 3vw, 28px); display: grid; gap: 22px; }
+.adm-edit { display: grid; gap: 20px; padding-bottom: 120px; }
+.ed-head { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
+.ed-head h2 { margin: 0; font-size: 24px; }
+.ed-card { padding: clamp(16px, 3vw, 26px); }
+.ed-note, .ed-hint { margin: 12px 0 0; color: var(--ink-soft); font-size: var(--fs-s); }
+.ed-pages-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; }
+.ed-pages-head h3 { margin: 0; font-size: 20px; }
+.ed-pages-head .ed-hint { margin: 0; }
+.bulk { padding: 14px 18px; border-radius: var(--r-m); background: var(--surface); border: 2px solid var(--line); }
+.bulk summary { cursor: pointer; font-weight: 700; }
+.bulk .field { margin: 10px 0; }
+.ed-foot {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 22px;
+  padding: 14px 18px calc(14px + env(safe-area-inset-bottom));
+  margin: 0 calc(-1 * clamp(18px, 4vw, 40px));
+  background: color-mix(in srgb, var(--surface) 94%, transparent);
+  border-top: 2px solid var(--line);
+  backdrop-filter: blur(6px);
+}
+.ed-foot .post-actions { margin-left: auto; }
 .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 20px; }
 .span2 { grid-column: 1 / -1; }
 @media (max-width: 620px) { .form-grid { grid-template-columns: minmax(0, 1fr); } }
@@ -94,7 +130,7 @@ body.reading { overflow: hidden; }
 .pages:empty { display: none; }
 .pg {
   display: grid;
-  grid-template-columns: 120px minmax(0, 1fr) auto;
+  grid-template-columns: 120px minmax(0, 1fr);
   gap: 14px;
   align-items: start;
   padding: 12px;
@@ -121,14 +157,15 @@ body.reading { overflow: hidden; }
   display: grid;
   place-items: center;
 }
-.pg-tools { display: grid; gap: 6px; }
-.pg-tools .on { background: var(--butter); }
+.pg-tools { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
+.pg-tools .on { --b: var(--butter); --bd: var(--butter-deep); box-shadow: 0 3px 0 var(--bd); }
+.pg.is-cover { border-color: var(--butter-deep); }
+.pg-new { position: absolute; right: 4px; bottom: 4px; padding: 0 8px; border-radius: 999px; background: var(--lav); font-size: 12px; font-weight: 700; }
+.pg .field textarea { min-height: 96px; }
 @media (max-width: 620px) {
   .pg { grid-template-columns: 90px minmax(0, 1fr); }
   .pg-img img { width: 90px; height: 70px; }
-  .pg-tools { grid-column: 1 / -1; grid-auto-flow: column; justify-content: end; }
 }
-.agree { display: grid; gap: 16px; padding-top: 18px; border-top: 2px dashed var(--line); }
 .post-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 16px; }
 .post-actions .status { margin: 0; }
 
