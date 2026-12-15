@@ -166,7 +166,9 @@
     $('#z-next').focus({ preventScroll: true });
     const ratio = await imgRatio(blobUrl(book.pages[0].img));
     if (rb !== book) return;
-    buildFlip(book, Math.min(2, Math.max(0.4, ratio)));
+    // ぶんが ある ほんは、えの したに もじの ばしょを ぶん たかく する
+    const hasText = book.pages.some((p) => p.text);
+    buildFlip(book, Math.min(2.4, Math.max(0.4, ratio) + (hasText ? 0.34 : 0)));
     showHints();
   }
 
@@ -197,13 +199,16 @@
       im.src = blobUrl(p.img);
       im.alt = `${i + 1}ページめ`;
       im.draggable = false;
-      d.append(im);
+      const inner = document.createElement('div');
+      inner.className = 'pf-in';
+      inner.append(im);
       if (p.text) {
         const t = document.createElement('p');
         t.className = 'pf-text';
         t.textContent = p.text;
-        d.append(t);
+        inner.append(t);
       }
+      d.append(inner);
       el.append(d);
       return d;
     });
