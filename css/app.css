@@ -1,0 +1,281 @@
+/* みんなの えほんだな — がめんの レイアウト（部品は ds.css） */
+
+body.reading { overflow: hidden; }
+
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 20px;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: calc(14px + env(safe-area-inset-top)) clamp(16px, 4vw, 32px) 10px;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--ink);
+  text-decoration: none;
+  font-family: var(--font-title);
+  font-size: 20px;
+}
+.brand svg { width: 42px; height: 42px; }
+.nav { display: flex; flex-wrap: wrap; gap: 6px; }
+.nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: var(--r-pill);
+  color: var(--ink);
+  font-weight: 700;
+  text-decoration: none;
+}
+.nav a:hover { background: var(--surface-2); }
+.nav a[aria-current="page"] { background: var(--surface); box-shadow: inset 0 0 0 2px var(--line), 0 3px 0 var(--line); }
+
+.view { max-width: 1240px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 32px) 40px; }
+
+/* ---------- ヒーロー ---------- */
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  align-items: center;
+  gap: 12px 32px;
+  padding: clamp(12px, 3vw, 32px) 0 clamp(18px, 3vw, 32px);
+}
+.hero h1 { font-size: var(--fs-2xl); line-height: 1.15; margin: 0 0 14px; }
+.hero p { margin: 0 0 22px; color: var(--ink-soft); font-size: 17px; }
+.hero-btns { display: flex; flex-wrap: wrap; gap: 14px; }
+.hero-art svg { display: block; width: 100%; height: auto; }
+.hero-art .float { animation: bob 5s ease-in-out infinite; transform-origin: 300px 260px; }
+.hero-art .tw { animation: twinkle 2.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.hero-art .d2 { animation-delay: .8s; }
+.hero-art .d3 { animation-delay: 1.6s; }
+@keyframes bob { 50% { transform: translateY(-8px); } }
+@media (max-width: 760px) {
+  .hero { grid-template-columns: minmax(0, 1fr); text-align: center; }
+  .hero-art { order: -1; max-width: 460px; margin: 0 auto; width: 100%; }
+  .hero-btns { justify-content: center; }
+}
+
+/* ---------- ほんだな ---------- */
+.shelf-wrap { scroll-margin-top: 16px; }
+.shelf-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 10px 0 22px;
+}
+.shelf-head .ribbon { margin-left: 22px; }
+.filters { display: flex; flex-wrap: wrap; gap: 8px; }
+.grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr));
+  gap: clamp(18px, 3vw, 30px);
+}
+.status { color: var(--ink-soft); font-weight: 700; margin: 0 0 16px; }
+.status:empty { display: none; }
+.empty {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 40px 20px;
+}
+.empty p { margin: 0 0 18px; font-size: 18px; }
+
+.parents { margin: 56px auto 0; max-width: 880px; }
+.parents ul { padding-left: 1.3em; margin-bottom: 0; }
+.foot { text-align: center; color: var(--ink-soft); font-size: var(--fs-s); padding: 10px 16px calc(30px + env(safe-area-inset-bottom)); }
+
+/* ---------- ページの みだし ---------- */
+.page-head { padding: clamp(16px, 4vw, 40px) 0 20px; }
+.page-head h1 { font-size: clamp(28px, 4.5vw, 42px); margin: 0 0 10px; }
+.page-head p { margin: 0; color: var(--ink-soft); }
+
+/* ---------- とどける ---------- */
+.post-form { max-width: 920px; }
+.win-head.sub { border-radius: 0; margin: 0 -3px; }
+.form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 20px; }
+.span2 { grid-column: 1 / -1; }
+@media (max-width: 620px) { .form-grid { grid-template-columns: minmax(0, 1fr); } }
+
+.drop {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 130px;
+  padding: 18px;
+  border: 3px dashed var(--pink);
+  border-radius: var(--r-l);
+  background: var(--surface-2);
+  text-align: center;
+  cursor: pointer;
+  transition: background .15s;
+}
+.drop.over { background: color-mix(in srgb, var(--pink) 30%, var(--surface)); }
+.drop input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.drop-in { display: grid; gap: 6px; pointer-events: none; }
+.drop-in b { font-size: 18px; color: var(--accent); }
+.drop-in small { color: var(--ink-soft); }
+
+.pages { list-style: none; margin: 18px 0 0; padding: 0; display: grid; gap: 14px; counter-reset: pg; }
+.pg {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr) auto;
+  gap: 14px;
+  align-items: start;
+  padding: 12px;
+  border: 2px solid var(--line);
+  border-radius: var(--r-m);
+  background: var(--surface);
+  counter-increment: pg;
+}
+.pg-img { position: relative; }
+.pg-img img { display: block; width: 120px; height: 90px; object-fit: contain; border-radius: 12px; background: var(--surface-2); }
+.pg-img::before {
+  content: counter(pg);
+  position: absolute;
+  top: -8px;
+  left: -8px;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 6px;
+  border-radius: 14px;
+  background: var(--lav);
+  color: var(--on-pastel);
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+  font-size: 14px;
+}
+.pg textarea { width: 100%; min-height: 90px; }
+.pg-tools { display: grid; gap: 6px; }
+.pg-tools button { min-width: 44px; }
+.pg .cover-on { background: var(--butter); }
+@media (max-width: 620px) {
+  .pg { grid-template-columns: 90px minmax(0, 1fr); }
+  .pg-img img { width: 90px; height: 70px; }
+  .pg-tools { grid-column: 1 / -1; grid-auto-flow: column; justify-content: end; }
+}
+
+.agree { border-top: 3px dotted var(--line); display: grid; gap: 18px; }
+.post-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 16px; }
+.post-actions .status { margin: 0; }
+
+.mine { margin-top: 48px; max-width: 920px; }
+.mine .ribbon { margin-bottom: 20px; }
+
+/* ---------- リスト（かんりしつ・じぶんの とうこう） ---------- */
+.rows { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.row {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  gap: 16px;
+  padding: 14px;
+  border: 3px solid var(--line);
+  border-radius: var(--r-l);
+  background: var(--surface);
+  box-shadow: 0 4px 0 var(--line);
+}
+.row img { width: 96px; height: 96px; object-fit: contain; border-radius: 14px; background: var(--surface-2); }
+.row h3 { margin: 0 0 4px; font-size: 19px; }
+.row .meta { color: var(--ink-soft); font-size: var(--fs-s); display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; }
+.row .sum { margin: 6px 0 0; font-size: var(--fs-s); }
+.row .acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.row .back-note { margin-top: 10px; display: grid; gap: 8px; }
+.row .edit { margin-top: 12px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.row .edit .span2 { grid-column: 1 / -1; }
+.row.dim { opacity: .65; }
+@media (max-width: 560px) {
+  .row { grid-template-columns: 64px minmax(0, 1fr); }
+  .row img { width: 64px; height: 64px; }
+  .row .edit { grid-template-columns: minmax(0, 1fr); }
+}
+.tabs { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
+
+/* ---------- よむ がめん ---------- */
+.reader {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(180deg, var(--bg), var(--bg-2));
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+.reader[hidden] { display: none; }
+.r-bar { display: flex; align-items: center; gap: 12px; padding: 10px clamp(10px, 3vw, 24px); }
+.r-bar .btn.round { width: 48px; height: 48px; font-size: 18px; }
+.r-title { flex: 1; text-align: center; font-family: var(--font-title); font-size: clamp(16px, 3vw, 22px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.r-stage {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(8px, 2vw, 24px);
+  padding: 0 clamp(8px, 2vw, 24px);
+}
+.r-page {
+  flex: 1;
+  max-width: 1100px;
+  height: 100%;
+  max-height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border: 3px solid var(--line);
+  border-radius: var(--r-l);
+  box-shadow: var(--shadow-win);
+  overflow: hidden;
+  touch-action: pan-y;
+  user-select: none;
+}
+.r-page.turn { animation: turn .35s ease; }
+@keyframes turn { from { opacity: .25; transform: translateX(14px); } to { opacity: 1; transform: none; } }
+.r-img { flex: 1 1 0; min-height: 0; position: relative; }
+.r-img img { position: absolute; inset: 10px; width: calc(100% - 20px); height: calc(100% - 20px); object-fit: contain; display: block; }
+.r-text {
+  flex: none;
+  margin: 0;
+  max-height: 40%;
+  overflow-y: auto;
+  padding: 14px clamp(18px, 4vw, 40px) 18px;
+  border-top: 3px dotted var(--line);
+  font-size: clamp(19px, 2.6vw, 28px);
+  line-height: 1.85;
+  letter-spacing: .05em;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+.r-text:empty { display: none; }
+.r-dots { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; padding: 12px 16px 16px; }
+.r-dots span { width: 10px; height: 10px; border-radius: 50%; background: var(--line); }
+.r-dots span.on { background: var(--pink-shade); transform: scale(1.35); }
+.r-dots span.last { border-radius: 2px; }
+.r-end { display: none; }
+.reader.is-end .r-img, .reader.is-end .r-text { display: none; }
+.reader.is-end .r-end { display: grid; place-content: center; justify-items: center; gap: 4px; flex: 1; text-align: center; padding: 30px 20px; font-size: 20px; }
+.r-end p { margin: 0; }
+.r-end-title { font-family: var(--font-title); font-size: clamp(44px, 9vw, 72px); color: var(--accent); }
+.r-end-by { color: var(--ink-soft); font-size: 16px; margin-bottom: 18px !important; }
+@media (orientation: portrait) and (max-width: 640px) {
+  .r-stage { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: minmax(0, 1fr) auto; grid-template-areas: "page page" "prev next"; row-gap: 14px; padding: 0 12px; }
+  .r-page { grid-area: page; }
+  .r-prev { grid-area: prev; justify-self: start; }
+  .r-next { grid-area: next; justify-self: end; }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  .r-page { flex-direction: row; }
+  .r-text { max-height: none; height: 100%; width: 38%; border-top: 0; border-left: 3px dotted var(--line); font-size: clamp(16px, 2.2vw, 22px); }
+  .r-dots { padding: 4px 0 8px; }
+  .r-bar { padding-top: 4px; padding-bottom: 4px; }
+}

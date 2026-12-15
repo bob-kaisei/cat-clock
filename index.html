@@ -4,77 +4,187 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>みんなの えほんだな</title>
-  <meta name="claude:search" content="こどもが無料で自由に読める絵本サイト。本棚から表紙を選び、スワイプやボタンでページをめくって読む。音声読み上げで読み聞かせもできる。やさしい色のイラスト絵本が並ぶ、電子絵本・絵本ライブラリ。">
-  <meta name="description" content="こどもが いつでも、どこでも、じゆうに よめる 無料の えほんサイト。登録なし・広告なし。">
-  <meta name="theme-color" content="#fff7e8">
-  <link rel="stylesheet" href="css/style.css">
+  <meta name="claude:search" content="こどもが無料で自由に読める、みんなで作品を持ち寄る絵本の本棚。表紙を選んでページをめくって読み、読み聞かせもできる。有志が絵本の画像を投稿し、管理画面で審査して公開する。パステルカラーのゆめかわいい電子絵本ライブラリ。">
+  <meta name="theme-color" content="#fff5fa">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mochiy+Pop+One&family=Zen+Maru+Gothic:wght@500;700&display=swap">
+  <link rel="stylesheet" href="css/ds.css">
+  <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
   <header class="top">
-    <h1><span class="logo" aria-hidden="true">📚</span>みんなの えほんだな</h1>
-    <p class="lead">いつでも、 どこでも、 じゆうに よめる えほん。</p>
+    <a class="brand" href="#" aria-label="みんなの えほんだな ホーム">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 14c-6-4-13-4-19-2v26c6-2 13-2 19 2 6-4 13-4 19-2V12c-6-2-13-2-19 2z" fill="var(--pink)" stroke="var(--pink-shade)" stroke-width="2.5" stroke-linejoin="round"/><path d="M24 14v26" stroke="var(--pink-shade)" stroke-width="2.5"/><path d="M36 4l1.8 4.2L42 10l-4.2 1.8L36 16l-1.8-4.2L30 10l4.2-1.8z" fill="var(--butter-shade)"/></svg>
+      <span>みんなの えほんだな</span>
+    </a>
+    <nav class="nav" aria-label="メニュー">
+      <a href="#" data-nav="shelf">ほんだな</a>
+      <a href="#post" data-nav="post">えほんを とどける</a>
+      <a href="#admin" data-nav="admin" id="nav-admin" hidden>かんりしつ</a>
+    </nav>
   </header>
 
-  <main>
-    <h2 class="shelf-title">よみたい えほんを えらんでね</h2>
-    <ul id="shelf" class="shelf"></ul>
-  </main>
+  <!-- ============ ほんだな ============ -->
+  <section id="view-shelf" class="view">
+    <div class="hero">
+      <div class="hero-text">
+        <h1>えほんを、<br>すきなだけ。</h1>
+        <p>いつでも どこでも、 じゆうに よめる えほんだな。<br>えほんは みんなが もちよって ふえていきます。</p>
+        <div class="hero-btns">
+          <button class="btn big" type="button" data-scroll="shelf-list">📖 えほんを よむ</button>
+          <a class="btn big mint" href="#post">えほんを とどける</a>
+        </div>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <svg viewBox="0 0 600 340">
+          <g fill="none" stroke-width="16" stroke-linecap="round" opacity=".85">
+            <path d="M110 300 A190 190 0 0 1 490 300" stroke="var(--pink)"/>
+            <path d="M126 300 A174 174 0 0 1 474 300" stroke="var(--butter)"/>
+            <path d="M142 300 A158 158 0 0 1 458 300" stroke="var(--mint)"/>
+            <path d="M158 300 A142 142 0 0 1 442 300" stroke="var(--sky)"/>
+            <path d="M174 300 A126 126 0 0 1 426 300" stroke="var(--lav)"/>
+          </g>
+          <g fill="var(--surface)">
+            <g transform="translate(90 120)"><circle r="26"/><circle cx="30" cy="-10" r="32"/><circle cx="64" cy="4" r="24"/><rect x="-26" y="0" width="114" height="26" rx="13"/></g>
+            <g transform="translate(450 70) scale(.8)"><circle r="26"/><circle cx="30" cy="-10" r="32"/><circle cx="64" cy="4" r="24"/><rect x="-26" y="0" width="114" height="26" rx="13"/></g>
+          </g>
+          <g class="float">
+            <path d="M300 318 C250 296 180 294 132 310 L132 206 C180 190 250 192 300 214 C350 192 420 190 468 206 L468 310 C420 294 350 296 300 318 Z" fill="var(--pink-shade)"/>
+            <path d="M300 304 C250 282 186 280 144 294 L144 196 C186 182 250 184 300 206 Z" fill="var(--surface)" stroke="var(--line)" stroke-width="3"/>
+            <path d="M300 304 C350 282 414 280 456 294 L456 196 C414 182 350 184 300 206 Z" fill="var(--surface)" stroke="var(--line)" stroke-width="3"/>
+            <g fill="none" stroke="var(--line)" stroke-width="5" stroke-linecap="round"><path d="M176 220 q50 -10 96 6"/><path d="M176 244 q50 -10 96 6"/><path d="M176 268 q36 -8 70 2"/></g>
+            <circle cx="380" cy="246" r="30" fill="var(--butter)"/>
+            <path d="M336 286 q22 -30 44 -8 q22 -26 50 4" fill="none" stroke="var(--mint-shade)" stroke-width="6" stroke-linecap="round"/>
+          </g>
+          <g fill="var(--butter-shade)">
+            <path class="tw" d="M300 60l7 16 16 7-16 7-7 16-7-16-16-7 16-7z"/>
+            <path class="tw d2" d="M210 120l5 11 11 5-11 5-5 11-5-11-11-5 11-5z"/>
+            <path class="tw d3" d="M396 128l5 11 11 5-11 5-5 11-5-11-11-5 11-5z"/>
+          </g>
+          <g fill="var(--pink)"><path class="tw d2" d="M250 170c-6-8-18-2-12 8l12 12 12-12c6-10-6-16-12-8z"/></g>
+        </svg>
+      </div>
+    </div>
 
-  <section class="parents" aria-labelledby="parents-title">
-    <h2 id="parents-title">おうちの方へ</h2>
-    <p>
-      「みんなの えほんだな」は、図書館が近くになくても、有料の読み放題に入らなくても、
-      子どもが絵本をたくさん読めるようにするためのサイトです。
-      <strong>無料・登録なし・広告なし</strong>で、動画のように次々と自動で流れることもありません。
-    </p>
-    <ul class="howto">
-      <li>表紙をタップすると絵本がひらきます。</li>
-      <li>左右の ◀ ▶ ボタン、画面のスワイプ、キーボードの矢印キーでページをめくれます。</li>
-      <li>「🔊 よんで」を押すと、端末の音声読み上げで読み聞かせをして、ページも自動でめくります。</li>
-      <li>読み終わった回数は ⭐ で表示されます（この端末の中だけに保存され、外には送信されません）。</li>
-    </ul>
+    <div id="shelf-list" class="shelf-wrap">
+      <div class="shelf-head">
+        <h2 class="ribbon">ほんだな</h2>
+        <div class="filters" role="group" aria-label="ねんれいで えらぶ">
+          <button class="toggle" data-age="" aria-pressed="true">ぜんぶ</button>
+          <button class="toggle" data-age="baby" aria-pressed="false">0〜2さい</button>
+          <button class="toggle" data-age="small" aria-pressed="false">3〜5さい</button>
+          <button class="toggle" data-age="big" aria-pressed="false">6さい〜</button>
+        </div>
+      </div>
+      <p id="shelf-status" class="status" role="status">よみこみちゅう…</p>
+      <ul id="shelf" class="grid"></ul>
+    </div>
 
-    <h3>ほかにも無料で読めるところ</h3>
-    <ul class="links">
-      <li><a href="https://www.aozora.gr.jp/" target="_blank" rel="noopener">青空文庫</a> — 著作権の切れた童話・昔話などを無料で読めます（主に文章）。</li>
-      <li><a href="https://storyweaver.org.in/" target="_blank" rel="noopener">StoryWeaver</a> — 自由に使えるライセンスの絵本が多言語でたくさんあります。</li>
-      <li><a href="https://www.kodomo.go.jp/" target="_blank" rel="noopener">国立国会図書館 国際子ども図書館</a> — 子どもの本の情報や、デジタル化された資料があります。</li>
-    </ul>
+    <section class="parents win" aria-labelledby="parents-title">
+      <div class="win-head" id="parents-title">おうちの方へ</div>
+      <div class="win-body">
+        <p>「みんなの えほんだな」は、図書館が近くになくても、有料の読み放題に入らなくても、子どもが絵本をたくさん読めるようにするための場所です。<strong>無料・広告なし</strong>で、動画のように勝手に次々と流れることもありません。</p>
+        <p>ここにある絵本は、有志の方が作って届けてくれた作品です。届いた作品は管理者が確認してから本棚に並びます。</p>
+        <ul>
+          <li>表紙をタップすると開きます。◀ ▶、スワイプ、矢印キーでページをめくれます。</li>
+          <li>「よんで」を押すと、文章のあるページを読み上げて自動でめくります。</li>
+          <li>読み終わった回数は ⭐ で表示されます（この端末の中だけに保存されます）。</li>
+        </ul>
+      </div>
+    </section>
+  </section>
+
+  <!-- ============ えほんを とどける ============ -->
+  <section id="view-post" class="view" hidden>
+    <div class="page-head">
+      <h1>えほんを とどける</h1>
+      <p>あなたが つくった えほんを、 せかいじゅうの こどもに。<br>ページの画像を ならべて おくると、かんりしゃが かくにんしてから ほんだなに ならびます。</p>
+    </div>
+    <p id="post-gate" class="note" hidden></p>
+
+    <form id="post-form" class="win post-form" novalidate hidden>
+      <div class="win-head">えほんの じょうほう</div>
+      <div class="win-body form-grid">
+        <label class="field span2"><span>タイトル *</span><input id="f-title" maxlength="60" required placeholder="れい：ちいさな ほしの さんぽ"></label>
+        <label class="field"><span>さく・え（ペンネーム）*</span><input id="f-author" maxlength="40" required placeholder="れい：ゆめの もり"></label>
+        <label class="field"><span>たいしょう ねんれい</span>
+          <select id="f-age"><option value="baby">0〜2さい</option><option value="small" selected>3〜5さい</option><option value="big">6さい〜</option></select>
+        </label>
+        <label class="field span2"><span>しょうかい</span><textarea id="f-summary" maxlength="200" placeholder="どんな おはなし？（200もじまで）"></textarea></label>
+      </div>
+
+      <div class="win-head sub">ページ</div>
+      <div class="win-body">
+        <label class="drop" id="drop">
+          <input id="f-files" type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple>
+          <span class="drop-in"><b>＋ ページの がぞうを えらぶ</b><small>ここに ドラッグしても OK・1ページ 1まい・ファイル名の じゅんに ならびます（あとで いれかえられます）</small></span>
+        </label>
+        <ol id="pages" class="pages"></ol>
+      </div>
+
+      <div class="win-body agree">
+        <label class="check"><input type="checkbox" id="f-rights"><span>この えほんは わたしが つくった（または つくった ひとの きょかを もらった）さくひんで、ここで むりょうで こうかいして よいことを かくにんしました。</span></label>
+        <div class="post-actions">
+          <span id="post-progress" class="status" role="status"></span>
+          <button class="btn big" id="post-submit" type="submit">おくる</button>
+        </div>
+      </div>
+    </form>
+
+    <section id="mine" class="mine" hidden>
+      <h2 class="ribbon mint">あなたが とどけた えほん</h2>
+      <ul id="mine-list" class="rows"></ul>
+    </section>
+  </section>
+
+  <!-- ============ かんりしつ ============ -->
+  <section id="view-admin" class="view" hidden>
+    <div class="page-head">
+      <h1>かんりしつ</h1>
+      <p>とどいた えほんを かくにんして、ほんだなに ならべます。</p>
+    </div>
+    <div class="tabs" role="tablist">
+      <button class="toggle" role="tab" data-tab="queue" aria-pressed="true">しんさまち <span id="q-count" class="chip pink">0</span></button>
+      <button class="toggle" role="tab" data-tab="books" aria-pressed="false">ほんだなの えほん <span id="b-count" class="chip">0</span></button>
+    </div>
+    <ul id="admin-queue" class="rows"></ul>
+    <ul id="admin-books" class="rows" hidden></ul>
   </section>
 
   <footer class="foot">
-    <p>ここにある絵本の お話と絵は、このサイトのために作られたオリジナルです。</p>
+    <p>みんなの えほんだな ・ <a href="design.html">デザインシステム</a></p>
   </footer>
 
-  <div id="reader" class="reader" hidden role="dialog" aria-modal="true" aria-labelledby="book-title">
-    <div class="bar">
-      <button id="close" class="icon-btn" aria-label="ほんだなに もどる">✕</button>
-      <div id="book-title" class="book-title"></div>
-      <button id="voice" class="voice-btn" aria-pressed="false">🔊 よんで</button>
+  <!-- ============ よむ がめん ============ -->
+  <div id="reader" class="reader" hidden role="dialog" aria-modal="true" aria-labelledby="r-title">
+    <div class="r-bar">
+      <button id="r-close" class="btn ghost round small-round" aria-label="とじる">✕</button>
+      <div id="r-title" class="r-title"></div>
+      <button id="r-voice" class="btn lav" aria-pressed="false" hidden>🔊 よんで</button>
     </div>
-
-    <div class="stage">
-      <button id="prev" class="nav prev" aria-label="まえの ページ">◀</button>
-      <div id="page" class="page">
-        <div id="art" class="art"></div>
-        <p id="text" class="text" aria-live="polite"></p>
-        <div class="end">
-          <p class="end-title">おしまい</p>
-          <p class="end-msg">⭐ よんだね! ⭐</p>
-          <div class="end-btns">
-            <button id="again" class="pill">もういちど よむ</button>
-            <button id="back" class="pill alt">ほかの えほんを よむ</button>
+    <div class="r-stage">
+      <button id="r-prev" class="btn round sky r-prev" aria-label="まえの ページ">◀</button>
+      <div id="r-page" class="r-page">
+        <div class="r-img"><img id="r-img" alt=""></div>
+        <p id="r-text" class="r-text"></p>
+        <div class="r-end">
+          <p class="r-end-title">おしまい</p>
+          <p>⭐ よんだね! ⭐</p>
+          <p id="r-end-by" class="r-end-by"></p>
+          <div class="hero-btns">
+            <button id="r-again" class="btn">もういちど よむ</button>
+            <button id="r-back" class="btn ghost">ほかの えほんを よむ</button>
           </div>
         </div>
       </div>
-      <button id="next" class="nav next" aria-label="つぎの ページ">▶</button>
+      <button id="r-next" class="btn round sky r-next" aria-label="つぎの ページ">▶</button>
     </div>
-
-    <div id="dots" class="dots" aria-hidden="true"></div>
+    <div id="r-dots" class="r-dots" aria-hidden="true"></div>
   </div>
 
-  <script src="js/art.js"></script>
-  <script src="js/books.js"></script>
+  <div id="toast" class="toast" role="status" hidden></div>
+
   <script src="js/app.js"></script>
 </body>
 </html>
