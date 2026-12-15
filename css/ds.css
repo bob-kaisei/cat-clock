@@ -186,7 +186,8 @@ button, input, select, textarea { font: inherit; color: inherit; letter-spacing:
 .book .cv img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .book:hover .cv, .book:focus-visible .cv { transform: translateY(-4px) rotate(-1deg); }
 .book:active .cv { transform: scale(.97); }
-.book .nm { font-size: var(--fs-l); font-weight: 700; line-height: 1.4; }
+.book .cv img.fill { object-fit: cover; }
+.book .nm { font-size: var(--fs-l); font-weight: 700; line-height: 1.4; word-break: keep-all; line-break: strict; overflow-wrap: anywhere; }
 .book .new, .book .done {
   position: absolute;
   top: 10px;
@@ -197,6 +198,7 @@ button, input, select, textarea { font: inherit; color: inherit; letter-spacing:
   color: var(--on-pastel);
 }
 .book .new { left: 10px; background: var(--pink); }
+.book .new.cont { background: var(--mint); }
 .book .done { right: 10px; background: var(--butter); transform: rotate(6deg); }
 
 /* ---------- おしらせ ---------- */

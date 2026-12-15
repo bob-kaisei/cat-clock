@@ -53,6 +53,19 @@
     try { localStorage.setItem(READS_KEY, JSON.stringify(r)); } catch { /* なくても よめる */ }
   };
 
+  // ---- どこまで よんだか（この たんまつ だけ） ----
+  const POS_KEY = 'ehondana-pos-v1';
+  const posAll = () => { try { return JSON.parse(localStorage.getItem(POS_KEY)) || {}; } catch { return {}; } };
+  const savePos = (id, i) => {
+    const m = posAll();
+    if (i > 0) m[id] = i; else delete m[id];
+    try { localStorage.setItem(POS_KEY, JSON.stringify(m)); } catch { /* なくても よめる */ }
+  };
+
+  // ---- ねんれいで しぼる ----
+  const AGE_KEY = 'ehondana-age-v1';
+  let ageFilter = (() => { try { return localStorage.getItem(AGE_KEY) || 'all'; } catch { return 'all'; } })();
+
   let toastTimer = null;
   function toast(msg, err) {
     const t = $('#toast');
@@ -70,7 +83,12 @@
     if (!booksReady) return;
     const r = reads();
     const now = Date.now();
-    const shown = books.filter((b) => !b.hidden && b.pages.length).sort((a, b) => b.createdAt - a.createdAt);
+    const pos = posAll();
+    const all = books.filter((b) => !b.hidden && b.pages.length).sort((a, b) => b.createdAt - a.createdAt);
+    // あたらしい しるしは、2しゅうかん いないの あたらしい 3さつ だけ
+    const fresh = new Set(all.filter((b) => now - b.createdAt < NEW_DAYS * 864e5).slice(0, 3).map((b) => b.id));
+    renderAgeChips(all);
+    const shown = all.filter((b) => ageFilter === 'all' || b.age === ageFilter);
     $('#shelf-status').textContent = '';
     if (!shown.length) {
       $('#shelf').innerHTML = '<li class="empty">えほんは もうすぐ とどくよ。<br>たのしみに まっててね。</li>';
@@ -80,12 +98,37 @@
       <li><button class="book" data-open="${esc(b.id)}" aria-label="${esc(b.title)}">
         <span class="cv">
           <img src="${coverUrl(b)}" alt="" loading="lazy">
-          ${now - b.createdAt < NEW_DAYS * 864e5 ? '<span class="new">あたらしい</span>' : ''}
+          ${pos[b.id] ? '<span class="new cont">つづきから</span>' : fresh.has(b.id) && !r[b.id] ? '<span class="new">あたらしい</span>' : ''}
           ${r[b.id] ? '<span class="done">よんだ</span>' : ''}
         </span>
         <span class="nm">${esc(b.title)}</span>
       </button></li>`).join('');
   }
+
+  function renderAgeChips(all) {
+    const el = $('#ages');
+    const have = Object.keys(AGE).filter((k) => all.some((b) => b.age === k));
+    if (have.length < 2) { el.hidden = true; ageFilter = 'all'; return; }
+    if (ageFilter !== 'all' && !have.includes(ageFilter)) ageFilter = 'all';
+    el.hidden = false;
+    el.innerHTML = [['all', 'ぜんぶ'], ...have.map((k) => [k, AGE[k]])].map(([k, label]) =>
+      `<button type="button" class="chip-btn" data-age="${k}" aria-pressed="${ageFilter === k}">${label}</button>`).join('');
+  }
+  $('#ages').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-age]');
+    if (!b) return;
+    ageFilter = b.dataset.age;
+    try { localStorage.setItem(AGE_KEY, ageFilter); } catch { /* なくても いい */ }
+    renderShelf();
+  });
+
+  // ひょうしが しかくに ちかい ときは いっぱいに ひろげる（よこながや たてながは ぜんぶ みせる）
+  $('#shelf').addEventListener('load', (e) => {
+    const im = e.target;
+    if (im.tagName !== 'IMG' || !im.naturalWidth) return;
+    const r = im.naturalHeight / im.naturalWidth;
+    im.classList.toggle('fill', r > 0.8 && r < 1.3);
+  }, true);
 
   $('#shelf').addEventListener('click', (e) => {
     const b = e.target.closest('[data-open]');
@@ -168,7 +211,9 @@
     if (rb !== book) return;
     // ぶんが ある ほんは、えの したに もじの ばしょを ぶん たかく する
     const hasText = book.pages.some((p) => p.text);
-    buildFlip(book, Math.min(2.4, Math.max(0.4, ratio) + (hasText ? 0.34 : 0)));
+    const saved = preview ? 0 : (posAll()[book.id] || 0);
+    const start = saved > 0 && saved < book.pages.length - 1 ? saved : 0;
+    buildFlip(book, Math.min(2.4, Math.max(0.4, ratio) + (hasText ? 0.34 : 0)), start);
     showHints();
   }
 
@@ -280,6 +325,7 @@
 
   function onFlip() {
     updateIndicator();
+    if (rb && !rPreview && flip) savePos(rb.id, flip.getCurrentPageIndex());
     if (narrate) speakVisible();
   }
 
@@ -299,7 +345,7 @@
     endShown = on;
     endEl.hidden = !on;
     if (on) {
-      if (!rPreview) { markRead(rb.id); renderShelf(); }
+      if (!rPreview) { markRead(rb.id); savePos(rb.id, 0); renderShelf(); }
       $('#r-again').focus({ preventScroll: true });
       if (narrate) { say('おしまい').catch(() => {}); setNarrate(false, true); }
     }
@@ -315,6 +361,7 @@
     document.body.classList.remove('reading');
     exitFullscreen();
     rb = null;
+    renderShelf(); // 「つづきから」を すぐ だす
     if (!fromRoute && location.hash.startsWith('#book-')) {
       if (pushedBook) history.back();
       else history.replaceState(null, '', location.pathname + location.search);
