@@ -4,130 +4,116 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ゆめいろ デザインシステム</title>
-  <meta name="claude:search" content="みんなの えほんだな のデザインシステム。パステルカラー、まるいフォント、キャンディ風ボタン、ゲームのウィンドウ風パネル、リボン見出し、チップ、入力欄、絵本カードの見本と使い方。">
+  <meta name="claude:search" content="みんなの えほんだな のデザインシステム。クリーム色の地にうすいパステル、丸いフォント、やわらかいボタン、カード、チップ、入力欄、絵本の表紙タイルの見本と使い方のきまり。">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mochiy+Pop+One&family=Zen+Maru+Gothic:wght@500;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap">
   <link rel="stylesheet" href="css/ds.css">
   <style>
-    main { max-width: 1100px; margin: 0 auto; padding: 40px clamp(16px, 4vw, 32px) 80px; }
-    header h1 { font-size: var(--fs-2xl); margin: 0 0 10px; }
-    header p { color: var(--ink-soft); margin: 0 0 40px; max-width: 60ch; }
-    section { margin-bottom: 56px; }
-    section h2.ribbon { margin: 0 22px 24px; }
+    main { max-width: 1080px; margin: 0 auto; padding: 48px clamp(18px, 4vw, 40px) 80px; }
     header { margin-bottom: 56px; }
-    .sw { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 16px; }
-    .sw div { border-radius: var(--r-m); border: 3px solid var(--line); overflow: hidden; background: var(--surface); }
-    .sw i { display: block; height: 72px; }
+    header h1 { font-size: var(--fs-2xl); font-weight: 900; margin: 0 0 12px; }
+    header p { color: var(--ink-soft); margin: 0 0 20px; max-width: 60ch; }
+    section { margin-bottom: 56px; }
+    section > h2 { font-size: var(--fs-xl); margin: 0 0 20px; }
+    .sw { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 16px; }
+    .sw div { border-radius: var(--r-m); overflow: hidden; background: var(--surface); box-shadow: var(--shadow); }
+    .sw i { display: block; height: 70px; }
     .sw p { margin: 0; padding: 8px 12px; font-size: var(--fs-s); }
-    .sw code { display: block; color: var(--ink-soft); font-size: var(--fs-xs); }
+    .sw code { display: block; color: var(--ink-soft); font-size: 13px; }
     .row { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
     .types p { margin: 0 0 10px; }
-    .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 24px; align-items: start; }
-    .demo-cover { width: 100%; height: 100%; background: linear-gradient(160deg, var(--sky), var(--lav)); display: grid; place-items: center; font-size: 64px; }
-    ul.rules { padding-left: 1.2em; }
+    .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 24px; align-items: start; }
+    .demo { width: 100%; height: 100%; background: linear-gradient(160deg, var(--sky), var(--lav)); }
+    .rules { padding: 24px 28px; }
+    .rules ul { margin: 0; padding-left: 1.2em; }
   </style>
 </head>
 <body>
 <main>
   <header>
     <h1>ゆめいろ デザインシステム</h1>
-    <p>「みんなの えほんだな」の 見た目の きまり。パステルの いろ、まるい もじ、ぷっくりした キャンディの ボタン、ゲームの ウィンドウのような わくで、こどもが わくわくする ゆめかわいい 世界を つくります。すべて <code>css/ds.css</code> に まとまっています。</p>
-    <a class="btn" href="index.html">← えほんだなへ もどる</a>
+    <p>「みんなの えほんだな」の 見た目の きまり。クリーム色の あたたかい じに、うすい パステル。まるい もじと まるい かどで、こどもが はじめてでも こわくない、やさしい ほんだなに します。ぜんぶ <code>css/ds.css</code> に あります。</p>
+    <a class="btn ghost" href="index.html">ほんだなへ もどる</a>
   </header>
 
   <section>
-    <h2 class="ribbon">いろ</h2>
+    <h2>いろ</h2>
     <div class="sw" id="swatches"></div>
   </section>
 
   <section class="types">
-    <h2 class="ribbon mint">もじ</h2>
-    <p style="font-family:var(--font-title);font-size:var(--fs-2xl)">えほんを、すきなだけ。</p>
-    <p style="font-family:var(--font-title);font-size:var(--fs-xl)">みだし — Mochiy Pop One</p>
-    <p style="font-size:var(--fs-l)">ほんぶん（大）— Zen Maru Gothic 19px</p>
-    <p>ほんぶん — Zen Maru Gothic 16px。こどもが よむ ところは ひらがなと わかちがきに します。</p>
-    <p style="font-size:var(--fs-xs);color:var(--ink-soft)">ちいさい ちゅうき — 13px（これより ちいさく しない）</p>
+    <h2>もじ</h2>
+    <p style="font-size:var(--fs-2xl);font-weight:900">みんなの えほんだな</p>
+    <p style="font-size:var(--fs-l);font-weight:700">えほんの なまえ — Zen Maru Gothic 700・20px</p>
+    <p>ほんぶん — Zen Maru Gothic 500・17px。こどもが よむ ところは ひらがなと わかちがき。</p>
+    <p style="font-size:var(--fs-s);color:var(--ink-soft)">ちいさい もじ — 14px（これより ちいさく しない）</p>
   </section>
 
   <section>
-    <h2 class="ribbon lav">ボタン</h2>
+    <h2>ボタン</h2>
     <div class="row">
-      <button class="btn">ピンク（きほん）</button>
+      <button class="btn">ピンク</button>
       <button class="btn mint">ミント</button>
       <button class="btn lav">ラベンダー</button>
       <button class="btn sky">そらいろ</button>
       <button class="btn butter">バター</button>
-      <button class="btn ghost">ゴースト</button>
+      <button class="btn ghost">しろ</button>
       <button class="btn danger">けす</button>
     </div>
     <div class="row" style="margin-top:16px">
       <button class="btn big">おおきい</button>
       <button class="btn small">ちいさい</button>
-      <button class="btn round sky" aria-label="つぎへ">▶</button>
       <button class="btn" disabled>つかえない</button>
-    </div>
-  </section>
-
-  <section>
-    <h2 class="ribbon">チップ・フィルター</h2>
-    <div class="row">
-      <span class="chip">ふつう</span><span class="chip pink">ピンク</span><span class="chip mint">3〜5さい</span><span class="chip lav">ラベンダー</span><span class="chip butter">あたらしい</span>
-    </div>
-    <div class="row" style="margin-top:16px">
-      <button class="toggle" aria-pressed="true">ぜんぶ</button><button class="toggle" aria-pressed="false">0〜2さい</button><button class="toggle" aria-pressed="false">3〜5さい</button>
     </div>
   </section>
 
   <section class="two">
     <div>
-      <h2 class="ribbon mint">ウィンドウ</h2>
-      <div class="win">
-        <div class="win-head">おしらせ</div>
-        <div class="win-body">ゲームの まど のような パネル。上の おびは ピンク → ラベンダー → そらいろ の グラデーション。</div>
-      </div>
+      <h2>えほんの ひょうし</h2>
+      <button class="book" style="max-width:240px">
+        <span class="cv"><span class="demo"></span><span class="new">あたらしい</span><span class="done">よんだ</span></span>
+        <span class="nm">ほしの さんぽ</span>
+      </button>
     </div>
     <div>
-      <h2 class="ribbon lav">えほんカード</h2>
-      <button class="bookcard" style="max-width:260px">
-        <span class="chip butter flag">あたらしい</span>
-        <span class="cv"><span class="demo-cover">🌙</span></span>
-        <span class="nm">ほしの さんぽ</span>
-        <span class="by">さく・え ゆめの もり</span>
-        <span class="tags"><span class="chip mint">3〜5さい</span><span class="chip">12ページ</span></span>
-      </button>
+      <h2>カード・チップ</h2>
+      <div class="card" style="padding:22px 24px">
+        <p style="margin-top:0">カードは しろい めんに、うすい わくと やわらかい かげ。</p>
+        <div class="row"><span class="chip">ふつう</span><span class="chip pink">ピンク</span><span class="chip mint">3〜5さい</span><span class="chip butter">よんだ</span></div>
+      </div>
     </div>
   </section>
 
   <section>
-    <h2 class="ribbon">にゅうりょく</h2>
+    <h2>にゅうりょく（うんえい よう）</h2>
     <div class="two">
-      <label class="field"><span>タイトル</span><input placeholder="れい：ちいさな ほしの さんぽ"><small>60もじまで</small></label>
+      <label class="field"><span>タイトル</span><input placeholder="れい：ちいさな ほしの さんぽ"></label>
       <label class="field"><span>ねんれい</span><select><option>3〜5さい</option></select></label>
-      <label class="field"><span>しょうかい</span><textarea placeholder="どんな おはなし？"></textarea></label>
       <label class="check"><input type="checkbox" checked><span>チェックボックス</span></label>
     </div>
   </section>
 
   <section>
-    <h2 class="ribbon mint">つかいかたの きまり</h2>
-    <div class="win"><div class="win-body">
-      <ul class="rules">
-        <li>パステルの うえの もじは いつも こい プラム色（<code>--on-pastel</code>）。白い もじは つかわない。</li>
-        <li>かどは まるく：小 12px・中 20px・大 28px・ボタンは まんまる。</li>
-        <li>かげは 「したに ずれた 線の いろ」＋「うすい ピンクの ぼかし」。まっくろな かげは つかわない。</li>
-        <li>ボタンや タップする ところは 44px いじょう。こどもが さわる ところは 58〜64px。</li>
-        <li>夜（ダークテーマ）は ラベンダーの よぞら。パステルの いろは そのまま つかう。</li>
-        <li>うごきは ゆっくり ふわふわ。「うごきを へらす」せっていでは とめる。</li>
+    <h2>きまり</h2>
+    <div class="card rules">
+      <ul>
+        <li>こどもの がめんは ことばを すくなく。えらぶ・よむ だけに する。</li>
+        <li>アイコンや えもじは つかわない。ことばと いろで つたえる。</li>
+        <li>パステルの うえの もじは あたたかい ちゃいろ（<code>--on-pastel</code>）。</li>
+        <li>かどは まるく：14px・22px・30px、ボタンは まんまる。かげは ちゃいろがかった うすい かげ。</li>
+        <li>さわる ところは 48px いじょう。こどもが さわる ところは 60px いじょう。</li>
+        <li>よむ がめんは えほん だけ。メニューは かくして おく。</li>
+        <li>うごきは ゆっくり すこしだけ。「うごきを へらす」せっていでは とめる。</li>
       </ul>
-    </div></div>
+    </div>
   </section>
 </main>
 <script>
 {
   const sw = [
     ['--pink', 'ピンク'], ['--mint', 'ミント'], ['--lav', 'ラベンダー'], ['--sky', 'そらいろ'], ['--butter', 'バター'], ['--peach', 'ピーチ'],
-    ['--bg', 'はいけい'], ['--surface', 'めん'], ['--surface-2', 'めん 2'], ['--line', 'せん'], ['--ink', 'もじ'], ['--accent', 'アクセント'],
+    ['--bg', 'クリーム'], ['--surface', 'しろ'], ['--surface-2', 'うすい クリーム'], ['--line', 'わく'], ['--ink', 'もじ'], ['--accent', 'アクセント'],
   ];
   document.getElementById('swatches').innerHTML = sw.map(([v, n]) => `<div><i style="background:var(${v})"></i><p>${n}<code>${v}</code></p></div>`).join('');
 }

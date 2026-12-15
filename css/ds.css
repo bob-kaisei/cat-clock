@@ -1,63 +1,51 @@
 /* ==========================================================
-   ゆめいろ デザインシステム
-   パステルの ゆめかわいい UI。ゲームの ウィンドウのような
-   まるい わく・キャンディの ボタン・きらきらが とくちょう。
+   ゆめいろ デザインシステム（やさしい版）
+   クリーム色の あたたかい じに、うすい パステル。
+   まるい もじ、まるい かど、やわらかい かげ。
+   ことばは すくなく、さわる ところは おおきく。
    ========================================================== */
 
 :root {
   color-scheme: light dark;
 
-  /* ---- いろ（パステル） ---- */
-  --pink: #ffa6c9;
-  --pink-shade: #ee7fac;
-  --mint: #a8ecd2;
-  --mint-shade: #6fcfab;
-  --lav: #cdbbff;
-  --lav-shade: #a58ef0;
-  --sky: #aee0ff;
-  --sky-shade: #7cc4f2;
-  --butter: #ffe8a3;
-  --butter-shade: #f3cc5c;
-  --peach: #ffc9b0;
+  /* ---- パステル（うすめ） ---- */
+  --pink: #ffd1de;
+  --pink-deep: #f3a5bd;
+  --mint: #cdeedf;
+  --mint-deep: #93d3b7;
+  --lav: #e2d8fa;
+  --lav-deep: #b9a6ec;
+  --sky: #d3eafa;
+  --sky-deep: #9fcdee;
+  --butter: #fff0c4;
+  --butter-deep: #f1d27f;
+  --peach: #ffdccb;
 
-  /* ---- いろ（やくわり） ---- */
-  --bg: light-dark(#fff5fa, #221b36);
-  --bg-2: light-dark(#eaf5ff, #1a2040);
-  --surface: light-dark(#ffffff, #2e2647);
-  --surface-2: light-dark(#fff0f6, #3a3159);
-  --ink: light-dark(#5b4468, #f7eeff);
-  --ink-soft: light-dark(#8e7a9b, #c8b9dc);
-  --line: light-dark(#f7d3e3, #554872);
-  --on-pastel: #4d2d55; /* パステルの うえの もじ（どちらの テーマでも こい いろ） */
-  --accent: light-dark(#e0609a, #ffa6c9); /* だいじな ところ */
-  --focus: light-dark(#e0609a, #ffd1e5);
-  --danger: light-dark(#d9486e, #ff9db4);
+  /* ---- やくわり ---- */
+  --bg: light-dark(#fffaf3, #2b2530);
+  --surface: light-dark(#ffffff, #362e3c);
+  --surface-2: light-dark(#fff6ec, #403745);
+  --ink: light-dark(#5c4b43, #f6ede6);
+  --ink-soft: light-dark(#9b897e, #cbbcb1);
+  --line: light-dark(#f2e5d9, #51465a);
+  --on-pastel: #5c4b43;            /* パステルの うえの もじ */
+  --accent: light-dark(#d9728f, #ffbccd);
+  --focus: light-dark(#df7d9b, #ffd6e2);
 
   /* ---- もじ ---- */
-  --font-body: "Zen Maru Gothic", "Hiragino Maru Gothic ProN", "BIZ UDPGothic", "Meiryo", system-ui, sans-serif;
-  --font-title: "Mochiy Pop One", "Zen Maru Gothic", "Hiragino Maru Gothic ProN", system-ui, sans-serif;
-  --fs-xs: 13px;
+  --font: "Zen Maru Gothic", "Hiragino Maru Gothic ProN", "BIZ UDPGothic", "Meiryo", system-ui, sans-serif;
   --fs-s: 14px;
-  --fs-m: 16px;
-  --fs-l: 19px;
-  --fs-xl: 24px;
-  --fs-2xl: clamp(32px, 5.5vw, 50px);
+  --fs-m: 17px;
+  --fs-l: 20px;
+  --fs-xl: 26px;
+  --fs-2xl: clamp(32px, 6vw, 52px);
 
   /* ---- かたち ---- */
-  --r-s: 12px;
-  --r-m: 20px;
-  --r-l: 28px;
+  --r-s: 14px;
+  --r-m: 22px;
+  --r-l: 30px;
   --r-pill: 999px;
-  --sp-1: 4px;
-  --sp-2: 8px;
-  --sp-3: 12px;
-  --sp-4: 16px;
-  --sp-5: 24px;
-  --sp-6: 36px;
-  --sp-7: 56px;
-
-  --shadow-soft: 0 10px 30px light-dark(rgba(224, 96, 154, .14), rgba(0, 0, 0, .35));
-  --shadow-win: 0 5px 0 var(--line), var(--shadow-soft);
+  --shadow: 0 8px 24px light-dark(rgba(160, 120, 95, .14), rgba(0, 0, 0, .3));
 }
 :root[data-theme="light"] { color-scheme: light; }
 :root[data-theme="dark"] { color-scheme: dark; }
@@ -68,254 +56,165 @@
 html {
   min-height: 100%;
   background:
-    radial-gradient(circle at 12% 8%, light-dark(#ffe3ef, #3b2b5c) 0 120px, transparent 260px),
-    radial-gradient(circle at 92% 22%, light-dark(#e3f3ff, #23305a) 0 140px, transparent 300px),
-    linear-gradient(180deg, var(--bg) 0%, var(--bg-2) 100%);
-  background-color: var(--bg-2);
+    radial-gradient(circle at 8% 0%, light-dark(#ffe9ef, #3a2f3f) 0 160px, transparent 360px),
+    radial-gradient(circle at 96% 12%, light-dark(#e6f4fd, #2c3244) 0 150px, transparent 340px),
+    radial-gradient(circle at 50% 100%, light-dark(#eefaf2, #2a3330) 0 200px, transparent 480px),
+    var(--bg);
 }
 body {
   margin: 0;
   color: var(--ink);
-  font: 500 var(--fs-m)/1.7 var(--font-body);
+  font: 500 var(--fs-m)/1.75 var(--font);
+  letter-spacing: .03em;
   overflow-x: clip;
   -webkit-tap-highlight-color: transparent;
 }
-
-h1, h2, h3, .title-font {
-  font-family: var(--font-title);
-  font-weight: 400;
-  line-height: 1.2;
-  letter-spacing: .02em;
-}
-
+h1, h2, h3 { font-weight: 700; line-height: 1.3; }
 a { color: var(--accent); }
-img { max-width: 100%; }
-button, input, select, textarea { font: inherit; color: inherit; }
-:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; border-radius: 8px; }
+button, input, select, textarea { font: inherit; color: inherit; letter-spacing: inherit; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; border-radius: 10px; }
 
-/* ---------- ボタン（キャンディ） ---------- */
+/* ---------- ボタン ---------- */
 .btn {
   --b: var(--pink);
-  --bs: var(--pink-shade);
+  --bd: var(--pink-deep);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: .45em;
-  min-height: 46px;
-  padding: .55em 1.4em;
+  min-height: 48px;
+  padding: .5em 1.5em;
   border: 0;
   border-radius: var(--r-pill);
-  background: linear-gradient(180deg, color-mix(in srgb, var(--b) 70%, #fff) 0%, var(--b) 55%);
+  background: var(--b);
   color: var(--on-pastel);
   font-weight: 700;
-  letter-spacing: .04em;
   text-decoration: none;
   cursor: pointer;
-  box-shadow: inset 0 2px 0 rgba(255, 255, 255, .7), 0 4px 0 var(--bs), 0 8px 16px color-mix(in srgb, var(--bs) 35%, transparent);
-  transition: transform .12s ease, box-shadow .12s ease, filter .12s;
+  box-shadow: 0 3px 0 var(--bd);
+  transition: transform .12s ease, box-shadow .12s ease;
   white-space: nowrap;
 }
-.btn:hover { filter: brightness(1.04); transform: translateY(-1px); }
-.btn:active { transform: translateY(3px); box-shadow: inset 0 2px 0 rgba(255, 255, 255, .7), 0 1px 0 var(--bs); }
+.btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--bd); }
 .btn:disabled { opacity: .45; cursor: default; transform: none; }
-.btn.mint { --b: var(--mint); --bs: var(--mint-shade); }
-.btn.lav { --b: var(--lav); --bs: var(--lav-shade); }
-.btn.sky { --b: var(--sky); --bs: var(--sky-shade); }
-.btn.butter { --b: var(--butter); --bs: var(--butter-shade); }
-.btn.ghost {
-  background: var(--surface);
-  color: var(--ink);
-  box-shadow: inset 0 0 0 2px var(--line), 0 3px 0 var(--line);
-}
-.btn.danger { --b: #ffc2cf; --bs: #ef8fa6; }
-.btn.small { min-height: 38px; padding: .3em 1em; font-size: var(--fs-s); }
-.btn.big { min-height: 58px; padding: .7em 2em; font-size: var(--fs-l); }
-.btn.round { width: 64px; height: 64px; padding: 0; font-size: 26px; }
+.btn.mint { --b: var(--mint); --bd: var(--mint-deep); }
+.btn.lav { --b: var(--lav); --bd: var(--lav-deep); }
+.btn.sky { --b: var(--sky); --bd: var(--sky-deep); }
+.btn.butter { --b: var(--butter); --bd: var(--butter-deep); }
+.btn.ghost { --b: var(--surface); --bd: var(--line); color: var(--ink); box-shadow: inset 0 0 0 2px var(--line), 0 3px 0 var(--line); }
+.btn.danger { --b: #ffd6dc; --bd: #eea7b2; }
+.btn.small { min-height: 42px; padding: .3em 1.1em; font-size: var(--fs-s); }
+.btn.big { min-height: 60px; padding: .6em 2em; font-size: var(--fs-l); }
 
-/* ---------- ウィンドウ（ゲームの まど ふう） ---------- */
-.win {
-  position: relative;
+/* ---------- カード ---------- */
+.card {
   background: var(--surface);
-  border: 3px solid var(--line);
+  border: 2px solid var(--line);
   border-radius: var(--r-l);
-  box-shadow: var(--shadow-win);
+  box-shadow: var(--shadow);
 }
-.win-head {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-3);
-  margin: -3px -3px 0;
-  padding: 10px 20px;
-  border-radius: var(--r-l) var(--r-l) 0 0;
-  background: linear-gradient(90deg, var(--pink), var(--lav) 60%, var(--sky));
-  color: var(--on-pastel);
-  font-family: var(--font-title);
-}
-.win-head::after {
-  content: "";
-  margin-left: auto;
-  width: 46px;
-  height: 12px;
-  background:
-    radial-gradient(circle, #fff 0 5px, transparent 6px) 0 0 / 17px 12px repeat-x;
-  opacity: .85;
-}
-.win-body { padding: var(--sp-5); }
-
-/* ---------- リボンの みだし ---------- */
-.ribbon {
-  position: relative;
-  display: inline-block;
-  margin: 0 22px;
-  padding: 8px 26px;
-  background: var(--pink);
-  color: var(--on-pastel);
-  font-family: var(--font-title);
-  font-size: var(--fs-l);
-  border-radius: 10px;
-  box-shadow: 0 3px 0 var(--pink-shade);
-}
-.ribbon::before, .ribbon::after {
-  content: "";
-  position: absolute;
-  top: 10px;
-  width: 26px;
-  height: 100%;
-  background: var(--pink-shade);
-  z-index: -1;
-}
-.ribbon::before { left: -18px; clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 34% 50%); }
-.ribbon::after { right: -18px; clip-path: polygon(0 0, 100% 0, 66% 50%, 100% 100%, 0 100%); }
-.ribbon.mint { background: var(--mint); box-shadow: 0 3px 0 var(--mint-shade); }
-.ribbon.mint::before, .ribbon.mint::after { background: var(--mint-shade); }
-.ribbon.lav { background: var(--lav); box-shadow: 0 3px 0 var(--lav-shade); }
-.ribbon.lav::before, .ribbon.lav::after { background: var(--lav-shade); }
 
 /* ---------- チップ ---------- */
 .chip {
   display: inline-flex;
   align-items: center;
-  gap: .3em;
-  padding: 2px 12px;
+  padding: 1px 12px;
   border-radius: var(--r-pill);
   background: var(--surface-2);
   color: var(--ink);
   font-size: var(--fs-s);
   font-weight: 700;
-  border: 2px solid var(--line);
 }
-.chip.pink { background: var(--pink); color: var(--on-pastel); border-color: transparent; }
-.chip.mint { background: var(--mint); color: var(--on-pastel); border-color: transparent; }
-.chip.lav { background: var(--lav); color: var(--on-pastel); border-color: transparent; }
-.chip.butter { background: var(--butter); color: var(--on-pastel); border-color: transparent; }
+.chip.pink { background: var(--pink); color: var(--on-pastel); }
+.chip.mint { background: var(--mint); color: var(--on-pastel); }
+.chip.lav { background: var(--lav); color: var(--on-pastel); }
+.chip.butter { background: var(--butter); color: var(--on-pastel); }
 
-/* えらべる チップ（フィルター） */
+/* えらぶ ボタン（タブなど） */
 .toggle {
-  min-height: 44px;
-  padding: 0 18px;
+  min-height: 46px;
+  padding: 0 20px;
   border-radius: var(--r-pill);
   border: 2px solid var(--line);
   background: var(--surface);
   font-weight: 700;
   cursor: pointer;
 }
-.toggle[aria-pressed="true"] {
-  background: var(--pink);
-  border-color: var(--pink-shade);
-  color: var(--on-pastel);
-  box-shadow: 0 3px 0 var(--pink-shade);
-}
+.toggle[aria-pressed="true"] { background: var(--pink); border-color: var(--pink); color: var(--on-pastel); }
 
 /* ---------- にゅうりょく ---------- */
 .field { display: grid; gap: 6px; }
 .field > span { font-weight: 700; font-size: var(--fs-s); }
-.field small { color: var(--ink-soft); font-size: var(--fs-xs); }
-.input, .field input:not([type="checkbox"]):not([type="file"]), .field select, .field textarea {
+.field input:not([type="checkbox"]):not([type="file"]), .field select, .field textarea {
   width: 100%;
-  min-height: 46px;
+  min-height: 48px;
   padding: 10px 16px;
   border: 2px solid var(--line);
   border-radius: var(--r-m);
   background: var(--surface);
   font-size: 16px;
-  transition: border-color .15s, box-shadow .15s;
 }
-.field textarea { min-height: 90px; resize: vertical; line-height: 1.7; }
-.input:focus, .field input:focus, .field select:focus, .field textarea:focus {
+.field textarea { min-height: 88px; resize: vertical; line-height: 1.7; }
+.field input:focus, .field select:focus, .field textarea:focus {
   outline: none;
-  border-color: var(--pink-shade);
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--pink) 40%, transparent);
+  border-color: var(--pink-deep);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--pink) 60%, transparent);
 }
 .check { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; }
-.check input { width: 22px; height: 22px; accent-color: var(--pink-shade); margin-top: 3px; flex: none; }
+.check input { width: 22px; height: 22px; accent-color: var(--pink-deep); margin-top: 4px; flex: none; }
 
-/* ---------- えほんの カード ---------- */
-.bookcard {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
+/* ---------- えほん（ほんだなの 1さつ） ---------- */
+.book {
+  display: grid;
+  gap: 12px;
   width: 100%;
-  padding: 10px 10px 14px;
-  border: 3px solid var(--line);
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: center;
+  cursor: pointer;
+}
+.book .cv {
+  position: relative;
+  display: block;
+  aspect-ratio: 1;
   border-radius: var(--r-l);
   background: var(--surface);
-  box-shadow: var(--shadow-win);
-  text-align: left;
-  cursor: pointer;
-  transition: transform .18s ease;
-}
-.bookcard:hover { transform: translateY(-5px) rotate(-.6deg); }
-.bookcard:active { transform: translateY(1px); }
-.bookcard .cv {
-  display: grid;
-  place-items: center;
-  aspect-ratio: 1;
-  border-radius: var(--r-m);
-  background: var(--surface-2);
+  box-shadow: var(--shadow);
   overflow: hidden;
+  transition: transform .2s ease;
 }
-.bookcard .cv img { width: 100%; height: 100%; object-fit: contain; display: block; }
-.bookcard .nm { font-family: var(--font-title); font-size: var(--fs-l); line-height: 1.3; padding: 0 6px; }
-.bookcard .by { font-size: var(--fs-s); color: var(--ink-soft); padding: 0 6px; }
-.bookcard .tags { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 6px; }
-.bookcard .flag { position: absolute; top: -10px; left: 14px; }
-.bookcard .stars { position: absolute; top: 18px; right: 18px; }
-
-/* ---------- きらきら ---------- */
-.sparkle {
+.book .cv img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.book:hover .cv, .book:focus-visible .cv { transform: translateY(-4px) rotate(-1deg); }
+.book:active .cv { transform: scale(.97); }
+.book .nm { font-size: var(--fs-l); font-weight: 700; line-height: 1.4; }
+.book .new, .book .done {
   position: absolute;
-  color: var(--butter-shade);
-  font-size: 22px;
-  pointer-events: none;
-  animation: twinkle 2.6s ease-in-out infinite;
+  top: 10px;
+  padding: 2px 12px;
+  border-radius: var(--r-pill);
+  font-size: var(--fs-s);
+  font-weight: 700;
+  color: var(--on-pastel);
 }
-@keyframes twinkle {
-  0%, 100% { opacity: .35; transform: scale(.8) rotate(0); }
-  50% { opacity: 1; transform: scale(1.1) rotate(20deg); }
-}
+.book .new { left: 10px; background: var(--pink); }
+.book .done { right: 10px; background: var(--butter); transform: rotate(6deg); }
 
 /* ---------- おしらせ ---------- */
-.note {
-  padding: 14px 18px;
-  border-radius: var(--r-m);
-  background: var(--surface-2);
-  border: 2px dashed var(--line);
-}
+.note { margin: 0; padding: 16px 20px; border-radius: var(--r-m); background: var(--surface-2); }
 .toast {
   position: fixed;
   left: 50%;
   bottom: 24px;
   z-index: 50;
   transform: translateX(-50%);
-  padding: 12px 22px;
+  padding: 12px 24px;
   border-radius: var(--r-pill);
   background: var(--mint);
   color: var(--on-pastel);
   font-weight: 700;
-  box-shadow: 0 4px 0 var(--mint-shade), var(--shadow-soft);
+  box-shadow: var(--shadow);
 }
-.toast.err { background: #ffc2cf; box-shadow: 0 4px 0 #ef8fa6, var(--shadow-soft); }
+.toast.err { background: #ffd6dc; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
