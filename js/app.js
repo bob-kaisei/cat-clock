@@ -79,14 +79,63 @@
   // ================================================================
   // ほんだな
   // ================================================================
+  // ---- すきな えほん（この たんまつ だけ） ----
+  const FAV_KEY = 'ehondana-fav-v1';
+  const favs = () => { try { return JSON.parse(localStorage.getItem(FAV_KEY)) || []; } catch { return []; } };
+  const toggleFav = (id) => {
+    const f = favs();
+    const i = f.indexOf(id);
+    if (i < 0) f.unshift(id); else f.splice(i, 1);
+    try { localStorage.setItem(FAV_KEY, JSON.stringify(f)); } catch { /* なくても よめる */ }
+    return i < 0;
+  };
+
+  // ---- ねる まえの 5さつ ----
+  const NIGHT_KEY = 'ehondana-night-v1';
+  const NIGHT_MAX = 5;
+  let picking = null; // えらんでいる とちゅう: [id, …]
+  let night = null;   // よんでいる とちゅう: { ids, i }
+  const lastNight = () => { try { return JSON.parse(localStorage.getItem(NIGHT_KEY)) || []; } catch { return []; } };
+
+  function card(b, ctx) {
+    const { r, pos, fresh, fav } = ctx;
+    const pick = picking ? picking.indexOf(b.id) : -1;
+    const isFav = fav.includes(b.id);
+    return `
+      <li class="${pick >= 0 ? 'picked' : ''}"><button class="book" data-open="${esc(b.id)}" aria-label="${esc(b.title)}"${picking ? ` aria-pressed="${pick >= 0}"` : ''}>
+        <span class="cv">
+          <img src="${coverUrl(b)}" alt="" loading="lazy">
+          ${picking ? (pick >= 0 ? `<span class="pick-no">${pick + 1}</span>` : '')
+            : pos[b.id] ? '<span class="new cont">つづきから</span>' : fresh.has(b.id) && !r[b.id] ? '<span class="new">あたらしい</span>' : ''}
+          ${!picking && r[b.id] ? '<span class="done">よんだ</span>' : ''}
+        </span>
+        <span class="nm">${esc(b.title)}</span>
+      </button>${picking ? '' : `<button type="button" class="fav" data-fav="${esc(b.id)}" aria-pressed="${isFav}" aria-label="すき">${isFav ? '♥' : '♡'}</button>`}</li>`;
+  }
+
+  const shelfBooks = () => books.filter((b) => !b.hidden && b.pages.length).sort((a, b) => b.createdAt - a.createdAt);
+
   function renderShelf() {
     if (!booksReady) return;
-    const r = reads();
     const now = Date.now();
-    const pos = posAll();
-    const all = books.filter((b) => !b.hidden && b.pages.length).sort((a, b) => b.createdAt - a.createdAt);
-    // あたらしい しるしは、2しゅうかん いないの あたらしい 3さつ だけ
-    const fresh = new Set(all.filter((b) => now - b.createdAt < NEW_DAYS * 864e5).slice(0, 3).map((b) => b.id));
+    const all = shelfBooks();
+    const fav = favs().filter((id) => all.some((b) => b.id === id));
+    const ctx = {
+      r: reads(), pos: posAll(), fav,
+      // あたらしい しるしは、2しゅうかん いないの あたらしい 3さつ だけ
+      fresh: new Set(all.filter((b) => now - b.createdAt < NEW_DAYS * 864e5).slice(0, 3).map((b) => b.id)),
+    };
+    document.body.classList.toggle('picking', !!picking);
+    $('#top-msg').textContent = picking ? `よみたい えほんを ${NIGHT_MAX}さつ まで えらんでね` : 'よみたい えほんを えらんでね';
+    $('#night-cta').hidden = !!picking || all.length < 2;
+    renderPickBar();
+
+    // すきな えほんの たな
+    const favBooks = fav.map((id) => all.find((b) => b.id === id));
+    $('#fav-wrap').hidden = !favBooks.length;
+    $('#fav-shelf').innerHTML = favBooks.map((b) => card(b, ctx)).join('');
+    $('#all-head').hidden = !favBooks.length;
+
     renderAgeChips(all);
     const shown = all.filter((b) => ageFilter === 'all' || b.age === ageFilter);
     $('#shelf-status').textContent = '';
@@ -94,15 +143,7 @@
       $('#shelf').innerHTML = '<li class="empty">えほんは もうすぐ とどくよ。<br>たのしみに まっててね。</li>';
       return;
     }
-    $('#shelf').innerHTML = shown.map((b) => `
-      <li><button class="book" data-open="${esc(b.id)}" aria-label="${esc(b.title)}">
-        <span class="cv">
-          <img src="${coverUrl(b)}" alt="" loading="lazy">
-          ${pos[b.id] ? '<span class="new cont">つづきから</span>' : fresh.has(b.id) && !r[b.id] ? '<span class="new">あたらしい</span>' : ''}
-          ${r[b.id] ? '<span class="done">よんだ</span>' : ''}
-        </span>
-        <span class="nm">${esc(b.title)}</span>
-      </button></li>`).join('');
+    $('#shelf').innerHTML = shown.map((b) => card(b, ctx)).join('');
   }
 
   function renderAgeChips(all) {
@@ -122,18 +163,84 @@
     renderShelf();
   });
 
+  // ---- えらぶ ばめん ----
+  function renderPickBar() {
+    const bar = $('#pick-bar');
+    bar.hidden = !picking;
+    if (!picking) return;
+    const n = picking.length;
+    $('#pick-msg').textContent = n ? `${n} / ${NIGHT_MAX} さつ` : 'えほんを タップしてね';
+    $('#pick-go').disabled = !n;
+    $('#pick-go').textContent = n ? `${n}さつ よむ` : 'よむ';
+  }
+  function startPick() {
+    const ok = new Set(shelfBooks().map((b) => b.id));
+    picking = lastNight().filter((id) => ok.has(id)).slice(0, NIGHT_MAX); // まえと おなじ えほんを えらんで おく
+    renderShelf();
+    $('#view-shelf').scrollIntoView({ block: 'start' });
+  }
+  function stopPick() { picking = null; renderShelf(); }
+  function pickAuto() {
+    const all = shelfBooks().filter((b) => ageFilter === 'all' || b.age === ageFilter).map((b) => b.id);
+    if (picking.length >= Math.min(NIGHT_MAX, all.length)) picking = [];
+    const shuffle = (a) => a.map((v) => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map((x) => x[1]);
+    const fav = new Set(favs());
+    const rest = all.filter((id) => !picking.includes(id));
+    // すきな えほんを さきに、のこりは ばらばらに
+    const order = [...shuffle(rest.filter((id) => fav.has(id))), ...shuffle(rest.filter((id) => !fav.has(id)))];
+    picking = [...picking, ...order].slice(0, NIGHT_MAX);
+    renderShelf();
+  }
+  function startNight() {
+    if (!picking || !picking.length) return;
+    try { localStorage.setItem(NIGHT_KEY, JSON.stringify(picking)); } catch { /* なくても よめる */ }
+    night = { ids: picking.slice(), i: 0 };
+    picking = null;
+    renderShelf();
+    enterFullscreen();
+    location.hash = 'book-' + night.ids[0];
+  }
+  $('#night-go').addEventListener('click', startPick);
+  $('#pick-cancel').addEventListener('click', stopPick);
+  $('#pick-auto').addEventListener('click', pickAuto);
+  $('#pick-go').addEventListener('click', startNight);
+
   // ひょうしが しかくに ちかい ときは いっぱいに ひろげる（よこながや たてながは ぜんぶ みせる）
-  $('#shelf').addEventListener('load', (e) => {
+  const fitCover = (e) => {
     const im = e.target;
     if (im.tagName !== 'IMG' || !im.naturalWidth) return;
     const r = im.naturalHeight / im.naturalWidth;
     im.classList.toggle('fill', r > 0.8 && r < 1.3);
-  }, true);
+  };
+  $('#shelf').addEventListener('load', fitCover, true);
+  $('#fav-shelf').addEventListener('load', fitCover, true);
 
-  $('#shelf').addEventListener('click', (e) => {
+  function onShelfClick(e) {
+    const f = e.target.closest('[data-fav]');
+    if (f) {
+      const on = toggleFav(f.dataset.fav);
+      renderShelf();
+      if (on) toast('すきな えほんに いれたよ');
+      return;
+    }
     const b = e.target.closest('[data-open]');
-    if (b) { enterFullscreen(); location.hash = 'book-' + b.dataset.open; }
-  });
+    if (!b) return;
+    const id = b.dataset.open;
+    if (picking) {
+      const i = picking.indexOf(id);
+      if (i >= 0) picking.splice(i, 1);
+      else if (picking.length >= NIGHT_MAX) { toast(`${NIGHT_MAX}さつ まで だよ`); return; }
+      else picking.push(id);
+      renderShelf();
+      return;
+    }
+    night = null;
+    enterFullscreen();
+    location.hash = 'book-' + id;
+  }
+  $('#shelf').addEventListener('click', onShelfClick);
+  $('#fav-shelf').addEventListener('click', onShelfClick);
+
 
   // ================================================================
   // ルーティング（#admin, #book-<id>）
@@ -150,6 +257,7 @@
     if (h.startsWith('book-')) {
       showView('shelf');
       const b = books.find((x) => x.id === h.slice(5) && !x.hidden);
+      if (night && night.ids[night.i] !== (b && b.id)) night = null; // もどる・すすむで ほかの ほんに いったら おわり
       if (b) openReader(b, {});
       else if (booksReady) { closeReader(true); history.replaceState(null, '', location.pathname + location.search); }
       return;
@@ -195,7 +303,8 @@
 
   async function openReader(book, { preview = false } = {}) {
     if (rb && rb.id === book.id && !reader.hidden) return;
-    lastFocus = document.activeElement;
+    if (reader.hidden) lastFocus = document.activeElement;
+    stopVoice();
     rb = book;
     rPreview = preview;
     endShown = false;
@@ -211,7 +320,8 @@
     if (rb !== book) return;
     // ぶんが ある ほんは、えの したに もじの ばしょを ぶん たかく する
     const hasText = book.pages.some((p) => p.text);
-    const saved = preview ? 0 : (posAll()[book.id] || 0);
+    const inNight = night && night.ids[night.i] === book.id; // ねる まえは いつも はじめから
+    const saved = preview || inNight ? 0 : (posAll()[book.id] || 0);
     const start = saved > 0 && saved < book.pages.length - 1 ? saved : 0;
     buildFlip(book, Math.min(2.4, Math.max(0.4, ratio) + (hasText ? 0.34 : 0)), start);
     showHints();
@@ -346,7 +456,19 @@
     endEl.hidden = !on;
     if (on) {
       if (!rPreview) { markRead(rb.id); savePos(rb.id, 0); renderShelf(); }
-      $('#r-again').focus({ preventScroll: true });
+      const n = night && night.ids[night.i] === rb.id ? night : null;
+      const more = n && n.i < n.ids.length - 1;
+      const last = n && !more;
+      const bye = last && n.ids.length > 1;
+      $('#r-end-title').textContent = bye ? 'おやすみなさい' : 'おしまい';
+      $('#r-end-title').classList.toggle('long', bye);
+      $('#r-end-night').hidden = !n || n.ids.length < 2;
+      if (n) $('#r-end-night').innerHTML = n.ids.map((_, k) => `<span class="${k <= n.i ? 'on' : ''}"></span>`).join('')
+        + `<b>${n.i + 1} / ${n.ids.length}</b>`;
+      $('#r-again').hidden = !!more || bye; // さいごは しずかに おわる
+      $('#r-next').hidden = !more;
+      $('#r-back').textContent = more ? 'ここで おしまい' : last ? 'ほんだなに もどる' : 'ほかの えほんを よむ';
+      $(more ? '#r-next' : bye ? '#r-back' : '#r-again').focus({ preventScroll: true });
       if (narrate) { say('おしまい').catch(() => {}); setNarrate(false, true); }
     }
   }
@@ -361,6 +483,7 @@
     document.body.classList.remove('reading');
     exitFullscreen();
     rb = null;
+    night = null;
     renderShelf(); // 「つづきから」を すぐ だす
     if (!fromRoute && location.hash.startsWith('#book-')) {
       if (pushedBook) history.back();
@@ -401,6 +524,14 @@
   $('#r-close').addEventListener('click', () => closeReader(false));
   $('#r-full').addEventListener('click', () => (document.fullscreenElement ? exitFullscreen() : enterFullscreen()));
   $('#r-back').addEventListener('click', () => closeReader(false));
+  $('#r-next').addEventListener('click', () => {
+    if (!night) return;
+    night.i++;
+    const b = books.find((x) => x.id === night.ids[night.i] && !x.hidden);
+    if (!b) { closeReader(false); return; }
+    history.replaceState(null, '', '#book-' + b.id);
+    openReader(b, {});
+  });
   $('#r-again').addEventListener('click', () => { showEnd(false); if (flip) flip.turnToPage(0); updateIndicator(); });
 
   // さいしょの あんない（タップの ばしょ・よこむき）

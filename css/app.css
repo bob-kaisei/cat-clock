@@ -275,3 +275,108 @@ body.reading { overflow: hidden; }
 .r-end-title { font-weight: 900; font-size: clamp(44px, 9vw, 68px); color: var(--accent); letter-spacing: .12em; }
 .r-end-by { color: var(--ink-soft); font-size: 15px; margin: 4px 0 24px !important; }
 .r-end-btns { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
+
+/* ---------- すきな えほん ---------- */
+.shelf > li { position: relative; container-type: inline-size; }
+.fav {
+  position: absolute;
+  right: 8px;
+  top: calc(100cqw - 54px);
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .92);
+  box-shadow: 0 3px 10px rgba(160, 120, 95, .18);
+  color: var(--pink-deep);
+  font: 700 26px/1 var(--font);
+  cursor: pointer;
+  transition: transform .15s ease;
+}
+.fav[aria-pressed="true"] { color: var(--accent); background: var(--pink); }
+.fav:active { transform: scale(.88); }
+.fav:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.shelf-head { margin: 0 0 clamp(16px, 3vw, 24px); font-size: var(--fs-xl); font-weight: 900; text-align: center; letter-spacing: .06em; }
+.shelf-head .heart { color: var(--accent); }
+.fav-wrap {
+  margin: 0 0 clamp(36px, 6vw, 56px);
+  padding: clamp(20px, 4vw, 32px);
+  border-radius: var(--r-l);
+  background: color-mix(in srgb, var(--pink) 35%, var(--surface-2));
+}
+#all-head { margin-top: 0; }
+
+/* ---------- ねる まえの えほん ---------- */
+.night-cta { display: flex; justify-content: center; margin: 0 0 clamp(26px, 5vw, 40px); }
+.night-btn {
+  display: grid;
+  gap: 4px;
+  min-width: min(100%, 360px);
+  padding: 16px 32px;
+  border: 0;
+  border-radius: var(--r-l);
+  background: linear-gradient(135deg, var(--lav), var(--sky));
+  color: var(--on-pastel);
+  font-family: var(--font);
+  box-shadow: 0 5px 0 var(--lav-deep), var(--shadow);
+  cursor: pointer;
+}
+.night-btn b { font-size: clamp(21px, 3.4vw, 26px); font-weight: 900; letter-spacing: .06em; }
+.night-btn small { font-size: var(--fs-s); font-weight: 700; color: color-mix(in srgb, var(--on-pastel) 80%, transparent); }
+.night-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--lav-deep); }
+.night-btn:focus-visible { outline: 3px solid var(--lav-deep); outline-offset: 3px; }
+
+body.picking .ages, body.picking .parents { display: none; }
+body.picking .shelf-view { padding-bottom: 140px; }
+.shelf > li.picked .book .cv::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 5px var(--lav-deep); pointer-events: none; }
+.shelf > li.picked .book .cv img { opacity: .9; }
+.pick-no {
+  position: absolute;
+  left: 10px;
+  top: 10px;
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--lav-deep);
+  color: #fff;
+  font-size: 26px;
+  font-weight: 900;
+  box-shadow: var(--shadow);
+  z-index: 1;
+}
+.pick-bar {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  bottom: max(14px, env(safe-area-inset-bottom));
+  z-index: 20;
+  max-width: 640px;
+  margin-inline: auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px 16px;
+  padding: 12px 16px;
+  border-radius: var(--r-l);
+  background: var(--surface);
+  box-shadow: 0 10px 34px rgba(160, 120, 95, .28);
+  animation: drop .25s ease;
+}
+.pick-msg { font-weight: 900; font-size: var(--fs-l); white-space: nowrap; }
+.pick-btns { display: flex; gap: 8px; }
+.pick-btns .btn { padding-inline: 1.1em; }
+#pick-go { --b: var(--lav); --bd: var(--lav-deep); }
+
+.r-end-night { display: flex; justify-content: center; align-items: center; gap: 8px; margin: 6px 0 0 !important; }
+.r-end-night span { width: 14px; height: 14px; border-radius: 50%; background: var(--line); }
+.r-end-night span.on { background: var(--lav-deep); }
+.r-end-night b { margin-left: 6px; color: var(--ink-soft); font-size: var(--fs-s); }
+.r-end-title.long { font-size: clamp(32px, 6.4vw, 52px); letter-spacing: .08em; white-space: nowrap; }
+.r-end .card { max-height: 100%; overflow: auto; }
+body.picking .toast { bottom: 150px; }

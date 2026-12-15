@@ -17,12 +17,34 @@
   <main id="view-shelf" class="view shelf-view">
     <header class="top">
       <h1>みんなの えほんだな</h1>
-      <p>よみたい えほんを えらんでね</p>
+      <p id="top-msg">よみたい えほんを えらんでね</p>
     </header>
+
+    <div id="night-cta" class="night-cta" hidden>
+      <button id="night-go" class="night-btn" type="button">
+        <b>ねる まえの えほん</b>
+        <small>5さつ えらんで、じゅんばんに よもう</small>
+      </button>
+    </div>
+
+    <section id="fav-wrap" class="fav-wrap" hidden aria-labelledby="fav-head">
+      <h2 id="fav-head" class="shelf-head"><span class="heart">♥</span> すきな えほん</h2>
+      <ul id="fav-shelf" class="shelf"></ul>
+    </section>
+    <h2 id="all-head" class="shelf-head" hidden>ぜんぶの えほん</h2>
 
     <div id="ages" class="ages" role="group" aria-label="ねんれい" hidden></div>
     <p id="shelf-status" class="status" role="status">よみこみちゅう…</p>
     <ul id="shelf" class="shelf"></ul>
+
+    <div id="pick-bar" class="pick-bar" hidden>
+      <span id="pick-msg" class="pick-msg" role="status"></span>
+      <div class="pick-btns">
+        <button id="pick-cancel" class="btn ghost" type="button">やめる</button>
+        <button id="pick-auto" class="btn butter" type="button">おまかせ</button>
+        <button id="pick-go" class="btn" type="button">よむ</button>
+      </div>
+    </div>
 
     <details class="parents">
       <summary>おうちの かたへ</summary>
@@ -32,6 +54,8 @@
           <li>表紙をタップすると全画面で開きます。画面の右半分をタップすると次へ、左半分で前へ。横向きにすると見開きで読めます。</li>
           <li>画面の上のまんなかをタップすると「とじる」「よんで（読み聞かせ）」が出ます。</li>
           <li>読んだ絵本には「よんだ」、途中でとじた絵本には「つづきから」の印がつき、次に開くとそのページから読めます（この端末の中だけに保存されます）。</li>
+          <li>表紙の右下の ♡ をタップすると「すきな えほん」の棚に入ります。何度も読む本をすぐ出せます。</li>
+          <li>「ねる まえの えほん」では、5冊まで選んで順番に読めます。1冊読み終わるごとに「つぎの えほん」が出て、5冊目で「おやすみなさい」になります。勝手に次が始まることはありません。前の晩に選んだ本は最初から選ばれています。</li>
         </ul>
       </div>
     </details>
@@ -104,9 +128,11 @@
 
     <div id="r-end" class="r-end" hidden>
       <div class="card">
-        <p class="r-end-title">おしまい</p>
+        <p id="r-end-title" class="r-end-title">おしまい</p>
+        <p id="r-end-night" class="r-end-night" hidden></p>
         <p id="r-end-by" class="r-end-by"></p>
         <div class="r-end-btns">
+          <button id="r-next" class="btn big lav" hidden>つぎの えほん</button>
           <button id="r-again" class="btn big">もういちど よむ</button>
           <button id="r-back" class="btn big mint">ほかの えほんを よむ</button>
         </div>
