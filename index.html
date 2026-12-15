@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>みんなの えほんだな</title>
+  <meta name="description" content="こどもが いつでも、どこでも、じゆうに よめる 無料の えほんサイト。登録なし・広告なし。">
+  <meta name="theme-color" content="#fff7e8">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="top">
+    <h1><span class="logo" aria-hidden="true">📚</span>みんなの えほんだな</h1>
+    <p class="lead">いつでも、 どこでも、 じゆうに よめる えほん。</p>
+  </header>
+
+  <main>
+    <h2 class="shelf-title">よみたい えほんを えらんでね</h2>
+    <ul id="shelf" class="shelf"></ul>
+  </main>
+
+  <section class="parents" aria-labelledby="parents-title">
+    <h2 id="parents-title">おうちの方へ</h2>
+    <p>
+      「みんなの えほんだな」は、図書館が近くになくても、有料の読み放題に入らなくても、
+      子どもが絵本をたくさん読めるようにするためのサイトです。
+      <strong>無料・登録なし・広告なし</strong>で、動画のように次々と自動で流れることもありません。
+    </p>
+    <ul class="howto">
+      <li>表紙をタップすると絵本がひらきます。</li>
+      <li>左右の ◀ ▶ ボタン、画面のスワイプ、キーボードの矢印キーでページをめくれます。</li>
+      <li>「🔊 よんで」を押すと、端末の音声読み上げで読み聞かせをして、ページも自動でめくります。</li>
+      <li>読み終わった回数は ⭐ で表示されます（この端末の中だけに保存され、外には送信されません）。</li>
+    </ul>
+
+    <h3>ほかにも無料で読めるところ</h3>
+    <ul class="links">
+      <li><a href="https://www.aozora.gr.jp/" target="_blank" rel="noopener">青空文庫</a> — 著作権の切れた童話・昔話などを無料で読めます（主に文章）。</li>
+      <li><a href="https://storyweaver.org.in/" target="_blank" rel="noopener">StoryWeaver</a> — 自由に使えるライセンスの絵本が多言語でたくさんあります。</li>
+      <li><a href="https://www.kodomo.go.jp/" target="_blank" rel="noopener">国立国会図書館 国際子ども図書館</a> — 子どもの本の情報や、デジタル化された資料があります。</li>
+    </ul>
+  </section>
+
+  <footer class="foot">
+    <p>ここにある絵本の お話と絵は、このサイトのために作られたオリジナルです。</p>
+  </footer>
+
+  <div id="reader" class="reader" hidden role="dialog" aria-modal="true" aria-labelledby="book-title">
+    <div class="bar">
+      <button id="close" class="icon-btn" aria-label="ほんだなに もどる">✕</button>
+      <div id="book-title" class="book-title"></div>
+      <button id="voice" class="voice-btn" aria-pressed="false">🔊 よんで</button>
+    </div>
+
+    <div class="stage">
+      <button id="prev" class="nav prev" aria-label="まえの ページ">◀</button>
+      <div id="page" class="page">
+        <div id="art" class="art"></div>
+        <p id="text" class="text" aria-live="polite"></p>
+        <div class="end">
+          <p class="end-title">おしまい</p>
+          <p class="end-msg">⭐ よんだね! ⭐</p>
+          <div class="end-btns">
+            <button id="again" class="pill">もういちど よむ</button>
+            <button id="back" class="pill alt">ほかの えほんを よむ</button>
+          </div>
+        </div>
+      </div>
+      <button id="next" class="nav next" aria-label="つぎの ページ">▶</button>
+    </div>
+
+    <div id="dots" class="dots" aria-hidden="true"></div>
+  </div>
+
+  <script src="js/art.js"></script>
+  <script src="js/books.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
